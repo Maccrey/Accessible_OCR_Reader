@@ -27,9 +27,50 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
         try {
             const textContent = await page.getTextContent();
             if (textContent && textContent.items) {
-                // Keep the exact strings extracted. We will use the original textContent array index.
-                const arr = textContent.items.map((item: any) => item.str).filter((str: string) => str.trim().length > 0);
-                onTextExtracted(arr);
+                const chunks: string[] = [];
+                let currentChunk = "";
+                let lastY: number | null = null;
+
+                for (const item of textContent.items as any[]) {
+                    const str = item.str.trim();
+                    if (!str) continue;
+
+                    const currentY = item.transform ? item.transform[5] : null;
+                    let isNewParagraph = false;
+
+                    if (lastY !== null && currentY !== null) {
+                        const yDiff = Math.abs(currentY - lastY);
+                        // Heuristic: if vertical position jumps significantly more than line height, it's a new block
+                        if (item.height && yDiff > item.height * 1.5) {
+                            isNewParagraph = true;
+                        }
+                    }
+
+                    if (isNewParagraph && currentChunk) {
+                        chunks.push(currentChunk.trim());
+                        currentChunk = "";
+                    }
+
+                    if (currentChunk.length > 0 && !currentChunk.endsWith(" ")) {
+                        currentChunk += " ";
+                    }
+                    currentChunk += str;
+                    lastY = currentY;
+
+                    // Group by sentence ending terminators
+                    const endsWithTerminator = /[.?!]["']?$/.test(currentChunk);
+                    if (endsWithTerminator) {
+                        chunks.push(currentChunk.trim());
+                        currentChunk = "";
+                        lastY = null;
+                    }
+                }
+
+                if (currentChunk.trim().length > 0) {
+                    chunks.push(currentChunk.trim());
+                }
+
+                onTextExtracted(chunks);
             }
         } catch (e) {
             console.error("Failed to extract PDF text", e);
@@ -43,7 +84,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
         // or passing enough data to keep track of the text layer index mapping.
         const currentActiveText = window.__globalExtractedText ? window.__globalExtractedText[ttsIndex] : null;
 
-        if (currentActiveText && textItem.str === currentActiveText) {
+        if (currentActiveText && textItem.str.trim().length > 0 && currentActiveText.includes(textItem.str.trim())) {
             return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
         }
 

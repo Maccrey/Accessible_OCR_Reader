@@ -84,6 +84,12 @@
 - [x] 사용자가 슬라이더 변경 시, 현재 읽던 것을 중단하고 바뀐 속도로 다시 읽도록 `useEffect` 의존성 배열에 `ttsSpeed` 추가 처리
 - [x] 한국어 커밋 반영 ("feat: TTS 오디오 배속(Range Slider) 조절 UI 및 내부 상태 연동 구현")
 
+## Phase 9: PDF 텍스트 추출 병합 알고리즘 개선 (단락 통합)
+- [x] `PDFViewer.tsx` 내부 `handlePageLoadSuccess` 배열 생성부를 개선하여, 단순히 `filter`로 넘기지 않고 마침표나 띄어쓰기 여부 등을 바탕으로 독립된 문장 조각을 `chunk` 화(Grouping)하는 데이터 파이프라인 추가
+- [x] 병합된 그룹(`textBlock`) 단위로 UI상 `onTextExtracted`에 주입하여 스크린리더가 문단 단위로 부드럽게 낭독하도록 보장
+- [x] `customTextRenderer`의 하이라이트 조건을 1:1 일치(`===`)에서, 현재 TTS 진행 중인 `textBlock.includes(textItem.str)` 형태로 느슨하게 연결하여 한 번에 여러 렌더링 줄이 하이라이팅될 수 있게 개선
+- [x] 한국어 커밋 반영 ("feat: PDF 단락 단위 TTS 병합 알고리즘 구현 및 다중 항목 하이라이트 적용")
+
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
 - [x] (Green) Mock 데이터를 반환하는 접근성 검사 및 OCR 서비스 뼈대 작성
