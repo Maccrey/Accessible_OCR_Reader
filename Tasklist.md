@@ -77,6 +77,13 @@
 - [x] TTS `onend` 처리 콜백에서 `isAutoPlaying`이 참일 때만 `ttsIndex + 1`을 수행하게 조건문 강화
 - [x] 한국어 커밋 반영 ("feat: 키보드 탐색 시 순차 자동 읽기 취소 및 수동 선택 읽기 모드 전환 구현")
 
+## Phase 8.4 TTS 재생 속도(Rate) 조절 컨트롤러 추가
+- [x] `page.tsx`에 `ttsSpeed` (number, 기본값 1) State 추가 및 `utterance.rate = ttsSpeed` 주입 구현
+- [x] `<Reader>` 컴포넌트 프로퍼티에 `speed` 와 `onSpeedChange` 확장
+- [x] `<Reader>` 컴포넌트 UI에 `<input type="range" min="0.5" max="2" step="0.1">` 배속 조절 슬라이더 요소 추가
+- [x] 사용자가 슬라이더 변경 시, 현재 읽던 것을 중단하고 바뀐 속도로 다시 읽도록 `useEffect` 의존성 배열에 `ttsSpeed` 추가 처리
+- [x] 한국어 커밋 반영 ("feat: TTS 오디오 배속(Range Slider) 조절 UI 및 내부 상태 연동 구현")
+
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
 - [x] (Green) Mock 데이터를 반환하는 접근성 검사 및 OCR 서비스 뼈대 작성

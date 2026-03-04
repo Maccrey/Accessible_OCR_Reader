@@ -17,9 +17,9 @@ export default function Home() {
   const [selectedIssue, setSelectedIssue] = useState<AccessibilityIssue | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(5);
   const [ttsIndex, setTtsIndex] = useState<number>(-1);
+  const [ttsSpeed, setTtsSpeed] = useState<number>(1.0);
   const [extractedText, setExtractedText] = useState<string[]>([]);
 
   const handleUploadSuccess = (id: string, url: string) => {
@@ -95,6 +95,7 @@ export default function Home() {
     const textToRead = extractedText[ttsIndex];
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.lang = 'ko-KR';
+    utterance.rate = ttsSpeed;
 
     utterance.onend = () => {
       if (isAutoPlaying) {
@@ -108,7 +109,7 @@ export default function Home() {
     return () => {
       window.speechSynthesis.cancel();
     };
-  }, [isPlaying, currentPage, ttsIndex, isAutoPlaying]);
+  }, [isPlaying, currentPage, ttsIndex, isAutoPlaying, ttsSpeed]);
 
   const handleIssueClick = (issue: AccessibilityIssue) => {
     setSelectedIssue(issue);
@@ -219,8 +220,10 @@ export default function Home() {
             {/* Bottom: Floating Reader Controls */}
             <Reader
               isPlaying={isPlaying}
+              speed={ttsSpeed}
               onPlay={() => { setIsPlaying(true); setIsAutoPlaying(true); }}
               onPause={() => setIsPlaying(false)}
+              onSpeedChange={setTtsSpeed}
             />
           </div>
         )}
