@@ -70,6 +70,13 @@
 - [x] 뷰어 화면의 기존 더미(흐릿한 파란색 애니메이션 바 등) 제거
 - [x] 한국어 커밋 반영 ("feat: 읽기 요소 뷰어 텍스트 하이라이트 동기화 및 하드코딩 오류 제거")
 
+## Phase 8.3 TTS 탐색 시 읽기 모드 전환 (자동 재생 vs 독립 재생)
+- [x] `page.tsx`에 `isAutoPlaying` boolean 상태 추가 (기본값 true)
+- [x] '읽기' (Play) 버튼 클릭 시 `isAutoPlaying`을 `true`로 리셋하는 로직 바인딩
+- [x] 화살표 키보드(Arrow) 이벤트 발생 시 `isAutoPlaying`을 `false`로 격하하여 수동 탐색 모드로 플래그 전환
+- [x] TTS `onend` 처리 콜백에서 `isAutoPlaying`이 참일 때만 `ttsIndex + 1`을 수행하게 조건문 강화
+- [x] 한국어 커밋 반영 ("feat: 키보드 탐색 시 순차 자동 읽기 취소 및 수동 선택 읽기 모드 전환 구현")
+
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
 - [x] (Green) Mock 데이터를 반환하는 접근성 검사 및 OCR 서비스 뼈대 작성

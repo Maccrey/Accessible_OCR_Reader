@@ -14,9 +14,9 @@ const PDFViewer = dynamic(() => import('../components/PDFViewer'), {
 
 export default function Home() {
   const [docId, setDocId] = useState<string | null>(null);
-  const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [selectedIssue, setSelectedIssue] = useState<AccessibilityIssue | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(5);
   const [ttsIndex, setTtsIndex] = useState<number>(-1);
@@ -43,9 +43,11 @@ export default function Home() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
+        setIsAutoPlaying(false);
         setTtsIndex((prev) => Math.min(prev + 1, Math.max(0, extractedText.length - 1)));
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
+        setIsAutoPlaying(false);
         setTtsIndex((prev) => Math.max(0, prev - 1));
       }
     };
@@ -95,7 +97,9 @@ export default function Home() {
     utterance.lang = 'ko-KR';
 
     utterance.onend = () => {
-      setTtsIndex(prev => prev + 1);
+      if (isAutoPlaying) {
+        setTtsIndex(prev => prev + 1);
+      }
     };
 
     window.speechSynthesis.cancel();
@@ -104,7 +108,7 @@ export default function Home() {
     return () => {
       window.speechSynthesis.cancel();
     };
-  }, [isPlaying, currentPage, ttsIndex]);
+  }, [isPlaying, currentPage, ttsIndex, isAutoPlaying]);
 
   const handleIssueClick = (issue: AccessibilityIssue) => {
     setSelectedIssue(issue);
@@ -215,7 +219,7 @@ export default function Home() {
             {/* Bottom: Floating Reader Controls */}
             <Reader
               isPlaying={isPlaying}
-              onPlay={() => setIsPlaying(true)}
+              onPlay={() => { setIsPlaying(true); setIsAutoPlaying(true); }}
               onPause={() => setIsPlaying(false)}
             />
           </div>
