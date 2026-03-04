@@ -5,7 +5,7 @@ import ko from '../locales/ko.json';
 import { validateFile } from '../services/uploadService';
 
 interface UploadProps {
-    onUploadSuccess?: (docId: string) => void;
+    onUploadSuccess?: (docId: string, fileUrl: string) => void;
 }
 
 export default function Upload({ onUploadSuccess }: UploadProps) {
@@ -38,8 +38,9 @@ export default function Upload({ onUploadSuccess }: UploadProps) {
             if (!res.ok) throw new Error('Upload failed');
 
             const mockDocId = "mock-doc-12345";
+            const fileUrl = URL.createObjectURL(file);
             setStatusMsg({ type: 'success', text: ko.success.upload_complete });
-            if (onUploadSuccess) onUploadSuccess(mockDocId);
+            if (onUploadSuccess) onUploadSuccess(mockDocId, fileUrl);
         } catch (err) {
             setStatusMsg({ type: 'error', text: ko.error.upload_failed });
         }

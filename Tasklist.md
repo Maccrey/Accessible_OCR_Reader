@@ -49,6 +49,14 @@
 - [x] 읽기 모드(`isPlaying === true`) 활성화 시 뷰어 콘텐츠 시각적 피드백(하이라이트 애니메이션) 적용
 - [x] 한국어 커밋 반영 ("feat: PDF 뷰어 페이지네이션 및 리더기 동기화 구현")
 
+## Phase 8. 실제 PDF 문건 렌더링 및 TTS 오디오 읽기 도입
+- [x] `react-pdf` 패키지 설치 및 Web Worker 초기화 설정
+- [x] `Upload.tsx`에서 파일 객체를 `page.tsx`로 올리도록 OnUploadSuccess 수정
+- [x] `page.tsx` PDF 뷰어 영역에 `<Document>`, `<Page>`를 사용해 실제 PDF 페이지 렌더링 구현
+- [x] 실제 렌더링 위에 Mock 접근성 태그(`<h1>`, `img alt`) 오버레이 유지 및 조정
+- [x] `window.speechSynthesis`를 이용해 읽기 버튼 누를 시 접근성 오디오(TTS) 동작 연동
+- [x] 한국어 커밋 반영 ("feat: 실제 PDF 뷰어 렌더러 전환 및 음성(TTS) 읽기 기능 연동")
+
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
 - [x] (Green) Mock 데이터를 반환하는 접근성 검사 및 OCR 서비스 뼈대 작성

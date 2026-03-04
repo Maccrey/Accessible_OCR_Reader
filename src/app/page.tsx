@@ -1,21 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Upload from "../components/Upload";
 import AccessibilityReport from "../components/AccessibilityReport";
 import { AccessibilityIssue } from "../services/accessibilityService";
 import Reader from "../components/Reader";
+import { Document, Page, pdfjs } from 'react-pdf';
+import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
+import 'react-pdf/dist/esm/Page/TextLayer.css';
+
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 export default function Home() {
   const [docId, setDocId] = useState<string | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [selectedIssue, setSelectedIssue] = useState<AccessibilityIssue | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = 5;
+  const [totalPages, setTotalPages] = useState(5);
 
-  const handleUploadSuccess = (id: string) => {
+  const handleUploadSuccess = (id: string, url: string) => {
     setDocId(id);
+    setFileUrl(url);
   };
+
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setTotalPages(numPages);
+  };
+
+  // Web Speech API for TTS
+  useEffect(() => {
+    if (isPlaying) {
+      const textToRead =
+        currentPage === 1 && selectedIssue?.location.includes('제목')
+          ? "웹 접근성 가이드라인."
+          : currentPage === 1 && selectedIssue?.location.includes('이미지')
+            ? "헤더 이미지 영역."
+            : currentPage === 2
+              ? "1. 개요. 이 문서는 시각 장애인 및 독서 장애인을 위한 PDF 접근성 준수 지침을 다룹니다."
+              : `${currentPage}페이지 콘텐츠입니다.`;
+
+      const utterance = new SpeechSynthesisUtterance(textToRead);
+      utterance.lang = 'ko-KR';
+
+      utterance.onend = () => {
+        setIsPlaying(false);
+      }
+      window.speechSynthesis.speak(utterance);
+
+      return () => {
+        window.speechSynthesis.cancel();
+      };
+    } else {
+      window.speechSynthesis.cancel();
+    }
+  }, [isPlaying, currentPage, selectedIssue]);
 
   const handleIssueClick = (issue: AccessibilityIssue) => {
     setSelectedIssue(issue);
@@ -77,48 +116,51 @@ export default function Home() {
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-grow w-full bg-white/50 dark:bg-black/50 rounded-xl p-8 shadow-inner relative overflow-hidden flex flex-col gap-8 transition-colors">
-                  {/* Playback Highlight Overlay */}
-                  {isPlaying && (
-                    <div className="absolute top-0 left-0 w-full h-32 bg-blue-300/20 dark:bg-blue-600/20 animate-pulse pointer-events-none transform transition-transform duration-[3000ms] translate-y-16"></div>
-                  )}
+                <div className="flex-grow w-full bg-white/50 dark:bg-black/50 rounded-xl p-4 shadow-inner relative flex flex-col items-center justify-center transition-colors">
 
-                  {currentPage === 1 && (
-                    <>
-                      <div className={`relative p-4 rounded-xl transition-all duration-500 ${selectedIssue?.location.includes('제목') ? 'ring-4 ring-red-400 bg-red-50/30 dark:bg-red-900/20 shadow-[0_0_15px_rgba(248,113,113,0.3)] animate-pulse' : 'hover:bg-white/40 dark:hover:bg-white/5'}`}>
-                        <span className="absolute -top-3 -left-3 bg-purple-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">&lt;h1&gt;</span>
-                        <h1 className={`text-4xl font-extrabold text-indigo-900 dark:text-indigo-100 transition-colors duration-500 ${isPlaying ? 'text-blue-600 dark:text-blue-400' : ''}`}>웹 접근성 가이드라인</h1>
-                      </div>
-                      <div className={`relative p-4 rounded-xl transition-all duration-500 ${selectedIssue?.location.includes('이미지') ? 'ring-4 ring-red-400 bg-red-50/30 dark:bg-red-900/20 shadow-[0_0_15px_rgba(248,113,113,0.3)] animate-pulse' : 'hover:bg-white/40 dark:hover:bg-white/5'}`}>
-                        <span className={`absolute -top-3 -left-3 ${selectedIssue?.location.includes('이미지') ? 'bg-red-500' : 'bg-emerald-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm`}>
-                          &lt;img alt="{selectedIssue?.location.includes('이미지') ? '누락됨' : '접근성 로고'}"&gt;
-                        </span>
-                        <div className="w-full h-48 bg-zinc-200/80 dark:bg-zinc-700/80 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 font-medium border border-dashed border-zinc-400 dark:border-zinc-500">
-                          [헤더 이미지 영역]
-                        </div>
-                      </div>
-                    </>
-                  )}
+                  {fileUrl ? (
+                    <div className="w-full h-[500px] flex items-center justify-center relative border border-zinc-200 dark:border-zinc-800 rounded">
 
-                  {currentPage === 2 && (
-                    <>
-                      <div className={`relative p-4 rounded-xl transition-all duration-500 flex flex-col gap-3 ${selectedIssue?.location.includes('순서') ? 'ring-4 ring-red-400 bg-red-50/30 dark:bg-red-900/20 shadow-[0_0_15px_rgba(248,113,113,0.3)] animate-pulse' : 'hover:bg-white/40 dark:hover:bg-white/5'}`}>
-                        <span className={`absolute -top-3 -left-3 ${selectedIssue?.location.includes('순서') ? 'bg-red-500' : 'bg-purple-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm`}>
-                          &lt;h3&gt; {selectedIssue?.location.includes('순서') && '(h2 누락 에러)'}
-                        </span>
-                        <h3 className={`text-2xl font-bold transition-colors duration-500 ${isPlaying ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-800 dark:text-zinc-200'}`}>1. 개요</h3>
-                        <p className={`text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed transition-colors duration-500 ${isPlaying ? 'text-blue-500 dark:text-blue-300 font-medium' : ''}`}>
-                          이 문서는 시각 장애인 및 독서 장애인을 위한 PDF 접근성 준수 지침을 다룹니다.<br />
-                          스크린 리더가 올바르게 문서를 해석할 수 있도록 논리적인 태그 구조가 필요합니다.
-                        </p>
+                      {/* Real Document Render */}
+                      <div className="flex justify-center h-full w-full overflow-y-auto no-scrollbar">
+                        <Document file={fileUrl} onLoadSuccess={onDocumentLoadSuccess}>
+                          <Page pageNumber={currentPage} width={380} />
+                        </Document>
                       </div>
-                    </>
-                  )}
 
-                  {currentPage > 2 && (
-                    <div className="flex-grow flex items-center justify-center text-zinc-400 dark:text-zinc-500 italic text-lg">
-                      {currentPage}페이지 콘텐츠 (데이터 샘플 비어있음)
+                      {/* Overlay Mock Accessibility Elements */}
+                      <div className="absolute inset-0 pointer-events-none p-4 z-10 w-[380px] left-1/2 -translate-x-1/2 h-[500px] overflow-hidden">
+                        {/* Playback Highlight Overlay */}
+                        {isPlaying && (
+                          <div className="absolute top-0 left-0 w-full h-32 bg-blue-300/40 dark:bg-blue-600/40 animate-pulse transform transition-transform duration-[3000ms] translate-y-32 blur-md mix-blend-multiply dark:mix-blend-screen"></div>
+                        )}
+
+                        {currentPage === 1 && (
+                          <>
+                            <div className={`absolute top-[10%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] pointer-events-auto ${selectedIssue?.location.includes('제목') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' : 'hover:bg-blue-500/20'}`}>
+                              <span className="absolute -top-4 -left-2 bg-purple-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90">&lt;h1&gt;</span>
+                            </div>
+                            <div className={`absolute top-[30%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] h-32 pointer-events-auto ${selectedIssue?.location.includes('이미지') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' : 'hover:bg-blue-500/20'}`}>
+                              <span className={`absolute -top-4 -left-2 ${selectedIssue?.location.includes('이미지') ? 'bg-red-500' : 'bg-emerald-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90`}>
+                                &lt;img alt="{selectedIssue?.location.includes('이미지') ? '누락됨' : '접근성 로고'}"&gt;
+                              </span>
+                            </div>
+                          </>
+                        )}
+
+                        {currentPage === 2 && (
+                          <>
+                            <div className={`absolute top-[10%] left-4 p-2 rounded-xl transition-all duration-500 w-[60%] pointer-events-auto ${selectedIssue?.location.includes('순서') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' : 'hover:bg-blue-500/20'}`}>
+                              <span className={`absolute -top-4 -left-2 ${selectedIssue?.location.includes('순서') ? 'bg-red-500' : 'bg-purple-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90`}>
+                                &lt;h3&gt; {selectedIssue?.location.includes('순서') && '(h2 누락 에러)'}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     </div>
+                  ) : (
+                    <div className="text-zinc-400 italic font-medium">No Document Loaded</div>
                   )}
                 </div>
               </div>

@@ -27,12 +27,28 @@ describe('Upload Component', () => {
 
     it('shows error state when file is invalid', async () => {
         render(<Upload />);
-        const input = screen.getByLabelText(ko.nav.upload) as HTMLInputElement;
+        const input = screen.getByTestId('file-upload') as HTMLInputElement;
         const largeFile = new File(['a'.repeat(11 * 1024 * 1024)], 'test.pdf', { type: 'application/pdf' });
         fireEvent.change(input, { target: { files: [largeFile] } });
 
         await waitFor(() => {
             expect(screen.getByText(ko.error.upload_size_exceeded)).toBeInTheDocument();
+        });
+    });
+
+    it('calls onUploadSuccess on successful upload', async () => {
+        const handleSuccess = jest.fn();
+        global.URL.createObjectURL = jest.fn().mockReturnValue('blob:mock-url');
+
+        render(<Upload onUploadSuccess={handleSuccess} />);
+
+        const input = screen.getByTestId('file-upload');
+        const file = new File(['dummy content'], 'test.pdf', { type: 'application/pdf' });
+
+        fireEvent.change(input, { target: { files: [file] } });
+
+        await waitFor(() => {
+            expect(handleSuccess).toHaveBeenCalledWith('mock-doc-12345', 'blob:mock-url');
         });
     });
 });
