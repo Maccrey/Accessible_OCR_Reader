@@ -4,7 +4,11 @@ import React, { useState } from 'react';
 import ko from '../locales/ko.json';
 import { validateFile } from '../services/uploadService';
 
-export default function Upload() {
+interface UploadProps {
+    onUploadSuccess?: (docId: string) => void;
+}
+
+export default function Upload({ onUploadSuccess }: UploadProps) {
     const [statusMsg, setStatusMsg] = useState<{ type: 'error' | 'success', text: string } | null>(null);
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,7 +37,9 @@ export default function Upload() {
 
             if (!res.ok) throw new Error('Upload failed');
 
+            const mockDocId = "mock-doc-12345";
             setStatusMsg({ type: 'success', text: ko.success.upload_complete });
+            if (onUploadSuccess) onUploadSuccess(mockDocId);
         } catch (err) {
             setStatusMsg({ type: 'error', text: ko.error.upload_failed });
         }

@@ -17,6 +17,14 @@
 - [x] (Refactor) UI: 상태 관리(isLoading, isError 등)와 뷰 완전 분리 로직 리팩터링
 - [x] 한국어 커밋: "feat: 파일 업로드 API 및 UI 기초 구현"
 
+## Phase 4. Report & Reader UI 구현 및 연동
+- [x] (Red/Green/Refactor) `AccessibilityReport.tsx` UI 컴포넌트 생성을 위한 테스트 및 구현
+- [x] (Red/Green/Refactor) `Reader.tsx` UI 컴포넌트 생성을 위한 테스트 및 구현
+- [x] `Upload.tsx` 에 `onUploadSuccess` 콜백 추가 및 연동 테스트
+- [x] `page.tsx` 라우팅(상태 기반 화면 전환) 적용
+- [ ] 브라우저 렌더링 및 e2e 화면 테스트
+- [ ] 한국어 커밋 반영 ("feat: 접근성 검사 결과 및 리더 UI 연동 구현")
+
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
 - [x] (Green) Mock 데이터를 반환하는 접근성 검사 및 OCR 서비스 뼈대 작성

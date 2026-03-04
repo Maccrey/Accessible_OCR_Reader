@@ -12,6 +12,13 @@ jest.mock('../services/uploadService', () => ({
     })
 }));
 
+global.fetch = jest.fn(() =>
+    Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ docId: "mocked" }),
+    })
+) as jest.Mock;
+
 describe('Upload Component', () => {
     it('renders upload button with i18n text', () => {
         render(<Upload />);
