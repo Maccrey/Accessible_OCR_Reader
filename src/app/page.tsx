@@ -14,9 +14,11 @@ const PDFViewer = dynamic(() => import('../components/PDFViewer'), {
 
 export default function Home() {
   const [docId, setDocId] = useState<string | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [selectedIssue, setSelectedIssue] = useState<AccessibilityIssue | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(5);
   const [ttsIndex, setTtsIndex] = useState<number>(-1);
   const [ttsSpeed, setTtsSpeed] = useState<number>(1.0);
