@@ -5,11 +5,12 @@ import Upload from "../components/Upload";
 import AccessibilityReport from "../components/AccessibilityReport";
 import { AccessibilityIssue } from "../services/accessibilityService";
 import Reader from "../components/Reader";
-import { Document, Page, pdfjs } from 'react-pdf';
-import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
-import 'react-pdf/dist/esm/Page/TextLayer.css';
+import dynamic from 'next/dynamic';
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+const PDFViewer = dynamic(() => import('../components/PDFViewer'), {
+  ssr: false,
+  loading: () => <div className="animate-pulse w-full h-[500px] bg-zinc-200/50 dark:bg-zinc-800/50 rounded flex items-center justify-center">Loading PDF renderer...</div>
+});
 
 export default function Home() {
   const [docId, setDocId] = useState<string | null>(null);
@@ -121,11 +122,13 @@ export default function Home() {
                   {fileUrl ? (
                     <div className="w-full h-[500px] flex items-center justify-center relative border border-zinc-200 dark:border-zinc-800 rounded">
 
-                      {/* Real Document Render */}
+                      {/* Real Document Render - Client Only */}
                       <div className="flex justify-center h-full w-full overflow-y-auto no-scrollbar">
-                        <Document file={fileUrl} onLoadSuccess={onDocumentLoadSuccess}>
-                          <Page pageNumber={currentPage} width={380} />
-                        </Document>
+                        <PDFViewer
+                          fileUrl={fileUrl}
+                          currentPage={currentPage}
+                          onLoadSuccess={onDocumentLoadSuccess}
+                        />
                       </div>
 
                       {/* Overlay Mock Accessibility Elements */}
