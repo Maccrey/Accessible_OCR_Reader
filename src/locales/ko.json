@@ -1,0 +1,14 @@
+{
+  "nav": {
+    "upload": "파일 업로드",
+    "validation": "접근성 검사",
+    "reader": "리더 모드"
+  },
+  "reader": {
+    "play": "읽기",
+    "pause": "정지"
+  },
+  "error": {
+    "upload_failed": "업로드에 실패했습니다."
+  }
+}
