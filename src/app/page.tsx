@@ -198,11 +198,6 @@ export default function Home() {
                             읽고 있는 요소: {ttsIndex + 1} / {extractedText.length}
                           </div>
                         )}
-
-                        {/* Playback Highlight Overlay Base */}
-                        {isPlaying && (
-                          <div className="absolute top-0 left-0 w-full h-32 bg-blue-300/40 dark:bg-blue-600/40 animate-pulse transform transition-transform duration-[3000ms] translate-y-32 blur-md mix-blend-multiply dark:mix-blend-screen"></div>
-                        )}
                       </div>
                     </div>
                   ) : (
