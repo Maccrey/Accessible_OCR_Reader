@@ -4,9 +4,9 @@ import ko from '../locales/ko.json';
 
 // Mock the Upload Service
 jest.mock('../services/uploadService', () => ({
-    validateFile: jest.fn().mockImplementation((file) => {
+    validateFile: jest.fn().mockImplementation(async (file) => {
         if (file.size > 10 * 1024 * 1024) {
-            return { isValid: false, error: ko.error.upload_failed };
+            return { isValid: false, error: 'upload_size_exceeded' };
         }
         return { isValid: true };
     })
@@ -25,7 +25,7 @@ describe('Upload Component', () => {
         fireEvent.change(input, { target: { files: [largeFile] } });
 
         await waitFor(() => {
-            expect(screen.getByText(ko.error.upload_failed)).toBeInTheDocument();
+            expect(screen.getByText(ko.error.upload_size_exceeded)).toBeInTheDocument();
         });
     });
 });

@@ -4,14 +4,14 @@ export interface ValidationResult {
 }
 
 export const validateFile = async (file: File): Promise<ValidationResult> => {
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 100 * 1024 * 1024; // 100MB
     if (file.size > maxSize) {
-        return { isValid: false, error: 'File size exceeds the 10MB limit.' };
+        return { isValid: false, error: 'upload_size_exceeded' };
     }
 
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
-        return { isValid: false, error: 'Unsupported file format. Only PDF and images are allowed.' };
+        return { isValid: false, error: 'upload_invalid_format' };
     }
 
     return { isValid: true };

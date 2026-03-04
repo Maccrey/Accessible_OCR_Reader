@@ -9,7 +9,12 @@
     "pause": "정지"
   },
   "error": {
-    "upload_failed": "업로드에 실패했습니다."
+    "upload_failed": "업로드에 실패했습니다.",
+    "upload_size_exceeded": "파일 크기는 100MB를 초과할 수 없습니다.",
+    "upload_invalid_format": "지원하지 않는 파일 형식입니다. PDF 및 이미지만 가능합니다."
+  },
+  "success": {
+    "upload_complete": "파일이 성공적으로 처리되었습니다."
   },
   "validation": {
     "alt_text_missing": "대체 텍스트 누락",
