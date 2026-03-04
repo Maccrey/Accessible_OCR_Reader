@@ -3,13 +3,19 @@
 import { useState } from "react";
 import Upload from "../components/Upload";
 import AccessibilityReport from "../components/AccessibilityReport";
+import { AccessibilityIssue } from "../services/accessibilityService";
 import Reader from "../components/Reader";
 
 export default function Home() {
   const [docId, setDocId] = useState<string | null>(null);
+  const [selectedIssue, setSelectedIssue] = useState<AccessibilityIssue | null>(null);
 
   const handleUploadSuccess = (id: string) => {
     setDocId(id);
+  };
+
+  const handleIssueClick = (issue: AccessibilityIssue) => {
+    setSelectedIssue(issue);
   };
 
   return (
@@ -43,13 +49,34 @@ export default function Home() {
           <div className="flex flex-col flex-grow gap-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow">
               {/* Left: Original Viewer Area (Placeholder) */}
-              <div className="border border-white/20 dark:border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] bg-white/30 dark:bg-black/40 backdrop-blur-md p-4 flex items-center justify-center text-zinc-500">
-                PDF Document Viewer Area
+              <div className="relative border border-white/20 dark:border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] bg-white/30 dark:bg-black/40 backdrop-blur-md p-8 flex flex-col items-center justify-center text-zinc-500 overflow-hidden transition-all duration-500">
+                <div className="absolute top-4 left-4 bg-zinc-200/50 dark:bg-zinc-800/50 px-3 py-1 rounded text-xs font-bold shadow-sm backdrop-blur-sm">
+                  PDF Document Viewer Area
+                </div>
+
+                {/* Mock Highlighting Visualization */}
+                {selectedIssue ? (
+                  <div className="w-full max-w-sm p-6 border-2 border-red-400 bg-red-50/20 dark:bg-red-900/10 rounded-xl shadow-[0_0_20px_rgba(248,113,113,0.4)] transform scale-105 transition-all duration-500 animate-pulse">
+                    <p className="text-center font-bold text-red-500 dark:text-red-400 mb-2">
+                      {selectedIssue.page}페이지 오류 위치 포커스됨
+                    </p>
+                    <div className="h-32 bg-zinc-200 dark:bg-zinc-700 rounded mb-2 w-full flex items-center justify-center overflow-hidden">
+                      <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">{selectedIssue.location}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full max-w-sm p-6 border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/50 rounded-xl transition-all duration-500">
+                    <p className="text-center font-medium text-zinc-400 mb-2">
+                      문서가 로드되었습니다.
+                    </p>
+                    <div className="h-32 bg-zinc-200/50 dark:bg-zinc-700/50 rounded mb-2 w-full"></div>
+                  </div>
+                )}
               </div>
 
               {/* Right: Accessibility Report Toolpane */}
               <div>
-                <AccessibilityReport docId={docId} />
+                <AccessibilityReport docId={docId} onIssueClick={handleIssueClick} />
               </div>
             </div>
 

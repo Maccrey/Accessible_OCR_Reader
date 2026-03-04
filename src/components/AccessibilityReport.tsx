@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { MockAccessibilityService, AccessibilityReport as IReport } from '../services/accessibilityService';
+import { MockAccessibilityService, AccessibilityReport as IReport, AccessibilityIssue } from '../services/accessibilityService';
 import ko from '../locales/ko.json';
 
 interface AccessibilityReportProps {
     docId: string;
+    onIssueClick?: (issue: AccessibilityIssue) => void;
 }
 
-export default function AccessibilityReport({ docId }: AccessibilityReportProps) {
+export default function AccessibilityReport({ docId, onIssueClick }: AccessibilityReportProps) {
     const [report, setReport] = useState<IReport | null>(null);
 
     useEffect(() => {
@@ -37,7 +38,11 @@ export default function AccessibilityReport({ docId }: AccessibilityReportProps)
                         .replace('{message}', issue.message);
 
                     return (
-                        <li key={idx} className="p-3 bg-red-50/50 dark:bg-red-900/20 border border-red-200/50 dark:border-red-800/50 rounded text-red-600 dark:text-red-400 font-medium shadow-sm hover:shadow transition">
+                        <li
+                            key={idx}
+                            onClick={() => onIssueClick && onIssueClick(issue)}
+                            className="p-3 bg-red-50/50 dark:bg-red-900/20 border border-red-200/50 dark:border-red-800/50 rounded text-red-600 dark:text-red-400 font-medium shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:bg-red-100/50 dark:hover:bg-red-900/40 cursor-pointer transition-all duration-300"
+                        >
                             {formattedMessage}
                         </li>
                     );

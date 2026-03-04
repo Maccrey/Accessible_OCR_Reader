@@ -31,8 +31,15 @@
 - [x] (Red/Green/Refactor) `AccessibilityReport.tsx` 페이지별 오류 상세 출력 검증 단위 테스트 및 반영 
 - [x] `page.tsx` 전역 백그라운드 매력적인 Dynamic Gradient 적용 및 기본 레이아웃 재편
 - [x] `Upload.tsx`, `AccessibilityReport.tsx`, `Reader.tsx` CSS Glassmorphism 리팩토링 및 Hover 미세 애니메이션 추가
-- [ ] 테스트 실행 및 TDD 검증 통과 
-- [ ] 한국어 커밋 반영 ("feat: 글라스모피즘 UI 전면 개편 및 상세 접근성 리포트 정보 추가")
+- [x] 테스트 실행 및 TDD 검증 통과 
+- [x] 한국어 커밋 반영 ("feat: 글라스모피즘 UI 전면 개편 및 상세 접근성 리포트 정보 추가")
+
+## Phase 6. PDF 뷰어 렌더링 영역 상호작용 (하이라이팅) 연동
+- [x] `AccessibilityReport.tsx`에 `onIssueClick` 콜백 추가 및 클릭 UI 구현
+- [x] `page.tsx`에 `selectedIssue` 상태 추가 및 뷰어 렌더링 영역으로 props 전달
+- [x] Mock PDF 뷰어 영역 UI 업데이트: 선택된 `page`와 `location`을 하이라이팅하는 글라스모피즘 뷰어 시뮬레이션 구현
+- [x] 단위 테스트 작성 (클릭 시 액션 발동 여부)
+- [x] 한국어 커밋 반영 ("feat: 접근성 리포트 항목 클릭 시 PDF 뷰어 위치 하이라이트 기능 구현")
 
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
