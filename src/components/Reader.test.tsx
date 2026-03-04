@@ -4,22 +4,26 @@ import ko from '../locales/ko.json';
 
 describe('Reader Component', () => {
     it('renders play and pause controls', () => {
-        render(<Reader />);
+        render(<Reader isPlaying={false} onPlay={jest.fn()} onPause={jest.fn()} />);
 
         expect(screen.getByText(ko.reader.play)).toBeInTheDocument();
         expect(screen.getByText(ko.reader.pause)).toBeInTheDocument();
     });
 
-    it('toggles playing state when play/pause is clicked', () => {
-        render(<Reader />);
+    it('triggers play and pause callbacks', () => {
+        const handlePlay = jest.fn();
+        const handlePause = jest.fn();
+        const { rerender } = render(<Reader isPlaying={false} onPlay={handlePlay} onPause={handlePause} />);
 
         const playBtn = screen.getByText(ko.reader.play);
-        const pauseBtn = screen.getByText(ko.reader.pause);
-
         fireEvent.click(playBtn);
-        // Expecting some internal state logic/visual change. We'll simply check interactions pass.
-        expect(playBtn).toBeInTheDocument();
+        expect(handlePlay).toHaveBeenCalledTimes(1);
+
+        // Simulate state change passed down from parent
+        rerender(<Reader isPlaying={true} onPlay={handlePlay} onPause={handlePause} />);
+
+        const pauseBtn = screen.getByText(ko.reader.pause);
         fireEvent.click(pauseBtn);
-        expect(pauseBtn).toBeInTheDocument();
+        expect(handlePause).toHaveBeenCalledTimes(1);
     });
 });

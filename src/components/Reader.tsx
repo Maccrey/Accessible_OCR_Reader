@@ -1,26 +1,28 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import ko from '../locales/ko.json';
 
-export default function Reader() {
-    const [isPlaying, setIsPlaying] = useState(false);
+interface ReaderProps {
+    isPlaying: boolean;
+    onPlay: () => void;
+    onPause: () => void;
+}
 
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
+export default function Reader({ isPlaying, onPlay, onPause }: ReaderProps) {
 
     return (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-2xl bg-white/70 dark:bg-zinc-900/70 border border-white/30 dark:border-zinc-700/50 p-4 flex justify-between items-center rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.2)] backdrop-blur-xl z-50">
             <div className="flex items-center gap-4">
                 <button
-                    onClick={handlePlay}
+                    onClick={onPlay}
                     disabled={isPlaying}
                     className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 disabled:grayscale transition shadow-md hover:shadow-lg"
                 >
                     {ko.reader.play}
                 </button>
                 <button
-                    onClick={handlePause}
+                    onClick={onPause}
                     disabled={!isPlaying}
                     className="px-6 py-2.5 bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold rounded-xl hover:from-red-400 hover:to-rose-500 disabled:opacity-50 disabled:grayscale transition shadow-md hover:shadow-lg"
                 >
