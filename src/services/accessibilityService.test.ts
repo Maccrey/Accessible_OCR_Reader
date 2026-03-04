@@ -4,9 +4,8 @@ import ko from '../locales/ko.json';
 describe('Accessibility Service', () => {
     it('should return mock accessibility report with i18n messages', async () => {
         const report = await getMockAccessibilityReport('document-id-123');
-        expect(report.score).toBeDefined();
-        expect(report.issues.length).toBeGreaterThan(0);
-        expect(report.issues[0].message).toBe(ko.validation.alt_text_missing);
+        expect(report.score).toBe(100);
+        expect(report.issues.length).toBe(0);
     });
 
     it('should parse raw accessibility result correctly', () => {

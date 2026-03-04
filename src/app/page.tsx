@@ -33,6 +33,7 @@ export default function Home() {
 
   const handleTextExtracted = (textArray: string[]) => {
     setExtractedText(textArray);
+    (window as any).__globalExtractedText = textArray;
   };
 
   // Keyboard Navigation for TTS reading
@@ -182,6 +183,7 @@ export default function Home() {
                         <PDFViewer
                           fileUrl={fileUrl}
                           currentPage={currentPage}
+                          ttsIndex={ttsIndex}
                           onLoadSuccess={onDocumentLoadSuccess}
                           onTextExtracted={handleTextExtracted}
                         />
@@ -200,45 +202,6 @@ export default function Home() {
                         {/* Playback Highlight Overlay Base */}
                         {isPlaying && (
                           <div className="absolute top-0 left-0 w-full h-32 bg-blue-300/40 dark:bg-blue-600/40 animate-pulse transform transition-transform duration-[3000ms] translate-y-32 blur-md mix-blend-multiply dark:mix-blend-screen"></div>
-                        )}
-
-                        {currentPage === 1 && (
-                          <>
-                            <div className={`absolute top-[10%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] pointer-events-auto ${selectedIssue?.location.includes('제목') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' :
-                              (isPlaying && ttsIndex === 0) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
-                                'hover:bg-blue-500/20'
-                              }`}>
-                              <span className="absolute -top-4 -left-2 bg-purple-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90">&lt;h1&gt;</span>
-                            </div>
-                            <div className={`absolute top-[30%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] h-32 pointer-events-auto ${selectedIssue?.location.includes('이미지') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' :
-                              (isPlaying && ttsIndex === 1) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
-                                'hover:bg-blue-500/20'
-                              }`}>
-                              <span className={`absolute -top-4 -left-2 ${selectedIssue?.location.includes('이미지') ? 'bg-red-500' : 'bg-emerald-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90`}>
-                                &lt;img alt="{selectedIssue?.location.includes('이미지') ? '누락됨' : '접근성 로고'}"&gt;
-                              </span>
-                            </div>
-                          </>
-                        )}
-
-                        {currentPage === 2 && (
-                          <>
-                            <div className={`absolute top-[10%] left-4 p-2 rounded-xl transition-all duration-500 w-[60%] pointer-events-auto ${selectedIssue?.location.includes('순서') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' :
-                              (isPlaying && ttsIndex === 0) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
-                                'hover:bg-blue-500/20'
-                              }`}>
-                              <span className={`absolute -top-4 -left-2 ${selectedIssue?.location.includes('순서') ? 'bg-red-500' : 'bg-purple-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90`}>
-                                &lt;h3&gt; {selectedIssue?.location.includes('순서') && '(h2 누락 에러)'}
-                              </span>
-                            </div>
-                            <div className={`absolute top-[25%] left-4 p-2 rounded-xl transition-all duration-500 w-[80%] pointer-events-auto ${(isPlaying && ttsIndex === 1) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
-                              'hover:bg-blue-500/20'
-                              }`}>
-                              <span className="absolute -top-4 -left-2 bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90">
-                                &lt;p&gt;
-                              </span>
-                            </div>
-                          </>
                         )}
                       </div>
                     </div>
