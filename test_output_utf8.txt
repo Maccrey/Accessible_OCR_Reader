@@ -1,0 +1,40 @@
+﻿node.exe : PASS src/com
+ponents/Upload.test.tsx
+ (5.52 s)
+위치 줄:1 문자:1
++ & "C:\Program Files\n
+odejs/node.exe" "C:\Pro
+gram Files\nodejs/node_
+mo ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (PASS src/comp   
+ on...st.tsx (5.52     
+s):String) [], Rem    o
+teException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+PASS src/components/Acc
+essibilityReport.test.t
+sx
+PASS src/components/Rea
+der.test.tsx
+PASS src/services/uploa
+dService.test.ts (9.971
+ s)
+PASS src/services/acces
+sibilityService.test.ts
+
+Test Suites: 5 passed, 
+5 total
+Tests:       12 passed,
+ 12 total
+Snapshots:   0 total
+Time:        24.256 s
+Ran all test suites.

@@ -19,6 +19,8 @@ export default function Home() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(5);
+  const [ttsIndex, setTtsIndex] = useState<number>(-1);
+  const [extractedText, setExtractedText] = useState<string[]>([]);
 
   const handleUploadSuccess = (id: string, url: string) => {
     setDocId(id);
@@ -29,33 +31,79 @@ export default function Home() {
     setTotalPages(numPages);
   };
 
-  // Web Speech API for TTS
+  const handleTextExtracted = (textArray: string[]) => {
+    setExtractedText(textArray);
+  };
+
+  // Keyboard Navigation for TTS reading
   useEffect(() => {
-    if (isPlaying) {
-      const textToRead =
-        currentPage === 1 && selectedIssue?.location.includes('제목')
-          ? "웹 접근성 가이드라인."
-          : currentPage === 1 && selectedIssue?.location.includes('이미지')
-            ? "헤더 이미지 영역."
-            : currentPage === 2
-              ? "1. 개요. 이 문서는 시각 장애인 및 독서 장애인을 위한 PDF 접근성 준수 지침을 다룹니다."
-              : `${currentPage}페이지 콘텐츠입니다.`;
+    if (!isPlaying) return;
 
-      const utterance = new SpeechSynthesisUtterance(textToRead);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setTtsIndex((prev) => Math.min(prev + 1, Math.max(0, extractedText.length - 1)));
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setTtsIndex((prev) => Math.max(0, prev - 1));
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaying, extractedText.length]);
+
+  // Web Speech API for TTS sequentially reading extracted text
+  useEffect(() => {
+    if (!isPlaying) {
+      window.speechSynthesis.cancel();
+      setTtsIndex(-1);
+      return;
+    }
+
+    if (extractedText.length === 0) {
+      if (ttsIndex === 0) {
+        setIsPlaying(false);
+        setTtsIndex(-1);
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(`${currentPage}페이지 콘텐츠입니다.`);
       utterance.lang = 'ko-KR';
-
       utterance.onend = () => {
         setIsPlaying(false);
-      }
-      window.speechSynthesis.speak(utterance);
-
-      return () => {
-        window.speechSynthesis.cancel();
+        setTtsIndex(-1);
       };
-    } else {
-      window.speechSynthesis.cancel();
+      setTtsIndex(0);
+      window.speechSynthesis.speak(utterance);
+      return () => window.speechSynthesis.cancel();
     }
-  }, [isPlaying, currentPage, selectedIssue]);
+
+    if (ttsIndex === -1) {
+      setTtsIndex(0);
+      return;
+    }
+
+    if (ttsIndex >= extractedText.length) {
+      setIsPlaying(false);
+      setTtsIndex(-1);
+      return;
+    }
+
+    const textToRead = extractedText[ttsIndex];
+    const utterance = new SpeechSynthesisUtterance(textToRead);
+    utterance.lang = 'ko-KR';
+
+    utterance.onend = () => {
+      setTtsIndex(prev => prev + 1);
+    };
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+  }, [isPlaying, currentPage, ttsIndex]);
 
   const handleIssueClick = (issue: AccessibilityIssue) => {
     setSelectedIssue(issue);
@@ -64,12 +112,19 @@ export default function Home() {
     }
   };
 
-  const handlePrevPage = () => setCurrentPage((p) => Math.max(1, p - 1));
-  const handleNextPage = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
+  const handlePrevPage = () => {
+    setCurrentPage((p) => Math.max(1, p - 1));
+    setIsPlaying(false);
+  };
+  const handleNextPage = () => {
+    setCurrentPage((p) => Math.min(totalPages, p + 1));
+    setIsPlaying(false);
+  };
   const handlePageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseInt(e.target.value);
     if (!isNaN(val) && val >= 1 && val <= totalPages) {
       setCurrentPage(val);
+      setIsPlaying(false);
     }
   };
 
@@ -123,27 +178,42 @@ export default function Home() {
                     <div className="w-full h-[500px] flex items-center justify-center relative border border-zinc-200 dark:border-zinc-800 rounded">
 
                       {/* Real Document Render - Client Only */}
-                      <div className="flex justify-center h-full w-full overflow-y-auto no-scrollbar">
+                      <div className="flex justify-center h-full w-full overflow-y-auto no-scrollbar focus:outline-none" tabIndex={0} aria-label="PDF 문서 컨트롤 영역">
                         <PDFViewer
                           fileUrl={fileUrl}
                           currentPage={currentPage}
                           onLoadSuccess={onDocumentLoadSuccess}
+                          onTextExtracted={handleTextExtracted}
                         />
                       </div>
 
-                      {/* Overlay Mock Accessibility Elements */}
+                      {/* Overlays / Reader Indicators */}
                       <div className="absolute inset-0 pointer-events-none p-4 z-10 w-[380px] left-1/2 -translate-x-1/2 h-[500px] overflow-hidden">
-                        {/* Playback Highlight Overlay */}
+
+                        {/* Status badge for extracted content sizes if playing */}
+                        {isPlaying && extractedText.length > 0 && ttsIndex >= 0 && (
+                          <div className="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded shadow-md opacity-80 backdrop-blur-md z-20 transition-all duration-300">
+                            읽고 있는 요소: {ttsIndex + 1} / {extractedText.length}
+                          </div>
+                        )}
+
+                        {/* Playback Highlight Overlay Base */}
                         {isPlaying && (
                           <div className="absolute top-0 left-0 w-full h-32 bg-blue-300/40 dark:bg-blue-600/40 animate-pulse transform transition-transform duration-[3000ms] translate-y-32 blur-md mix-blend-multiply dark:mix-blend-screen"></div>
                         )}
 
                         {currentPage === 1 && (
                           <>
-                            <div className={`absolute top-[10%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] pointer-events-auto ${selectedIssue?.location.includes('제목') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' : 'hover:bg-blue-500/20'}`}>
+                            <div className={`absolute top-[10%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] pointer-events-auto ${selectedIssue?.location.includes('제목') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' :
+                              (isPlaying && ttsIndex === 0) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
+                                'hover:bg-blue-500/20'
+                              }`}>
                               <span className="absolute -top-4 -left-2 bg-purple-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90">&lt;h1&gt;</span>
                             </div>
-                            <div className={`absolute top-[30%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] h-32 pointer-events-auto ${selectedIssue?.location.includes('이미지') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' : 'hover:bg-blue-500/20'}`}>
+                            <div className={`absolute top-[30%] left-1/2 -translate-x-1/2 p-2 rounded-xl transition-all duration-500 w-[80%] h-32 pointer-events-auto ${selectedIssue?.location.includes('이미지') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' :
+                              (isPlaying && ttsIndex === 1) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
+                                'hover:bg-blue-500/20'
+                              }`}>
                               <span className={`absolute -top-4 -left-2 ${selectedIssue?.location.includes('이미지') ? 'bg-red-500' : 'bg-emerald-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90`}>
                                 &lt;img alt="{selectedIssue?.location.includes('이미지') ? '누락됨' : '접근성 로고'}"&gt;
                               </span>
@@ -153,9 +223,19 @@ export default function Home() {
 
                         {currentPage === 2 && (
                           <>
-                            <div className={`absolute top-[10%] left-4 p-2 rounded-xl transition-all duration-500 w-[60%] pointer-events-auto ${selectedIssue?.location.includes('순서') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' : 'hover:bg-blue-500/20'}`}>
+                            <div className={`absolute top-[10%] left-4 p-2 rounded-xl transition-all duration-500 w-[60%] pointer-events-auto ${selectedIssue?.location.includes('순서') ? 'ring-4 ring-red-400 bg-red-50/50 dark:bg-red-900/40 shadow-[0_0_15px_rgba(248,113,113,0.5)] animate-pulse' :
+                              (isPlaying && ttsIndex === 0) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
+                                'hover:bg-blue-500/20'
+                              }`}>
                               <span className={`absolute -top-4 -left-2 ${selectedIssue?.location.includes('순서') ? 'bg-red-500' : 'bg-purple-500'} text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90`}>
                                 &lt;h3&gt; {selectedIssue?.location.includes('순서') && '(h2 누락 에러)'}
+                              </span>
+                            </div>
+                            <div className={`absolute top-[25%] left-4 p-2 rounded-xl transition-all duration-500 w-[80%] pointer-events-auto ${(isPlaying && ttsIndex === 1) ? 'ring-4 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/40 shadow-[0_0_15px_rgba(96,165,250,0.5)]' :
+                              'hover:bg-blue-500/20'
+                              }`}>
+                              <span className="absolute -top-4 -left-2 bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm opacity-90">
+                                &lt;p&gt;
                               </span>
                             </div>
                           </>
