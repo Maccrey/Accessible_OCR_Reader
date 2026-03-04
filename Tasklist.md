@@ -22,8 +22,17 @@
 - [x] (Red/Green/Refactor) `Reader.tsx` UI 컴포넌트 생성을 위한 테스트 및 구현
 - [x] `Upload.tsx` 에 `onUploadSuccess` 콜백 추가 및 연동 테스트
 - [x] `page.tsx` 라우팅(상태 기반 화면 전환) 적용
-- [ ] 브라우저 렌더링 및 e2e 화면 테스트
-- [ ] 한국어 커밋 반영 ("feat: 접근성 검사 결과 및 리더 UI 연동 구현")
+- [x] 브라우저 렌더링 및 e2e 화면 테스트
+- [x] 한국어 커밋 반영 ("feat: 접근성 검사 결과 및 리더 UI 연동 구현")
+
+## Phase 5. Report 상세화 & 글라스모피즘 프리미엄 UI 
+- [x] 데이터 모델 업데이트: `IAccessibilityIssue`에 `page`, `location` 추가 및 Mock 데이터 반영
+- [x] 다국어 사전 업데이트: 위치 정보 표시용 `ko.json` 보강
+- [x] (Red/Green/Refactor) `AccessibilityReport.tsx` 페이지별 오류 상세 출력 검증 단위 테스트 및 반영 
+- [x] `page.tsx` 전역 백그라운드 매력적인 Dynamic Gradient 적용 및 기본 레이아웃 재편
+- [x] `Upload.tsx`, `AccessibilityReport.tsx`, `Reader.tsx` CSS Glassmorphism 리팩토링 및 Hover 미세 애니메이션 추가
+- [ ] 테스트 실행 및 TDD 검증 통과 
+- [ ] 한국어 커밋 반영 ("feat: 글라스모피즘 UI 전면 개편 및 상세 접근성 리포트 정보 추가")
 
 ## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
 - [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트

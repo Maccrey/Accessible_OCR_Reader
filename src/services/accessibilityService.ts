@@ -3,6 +3,8 @@ import ko from '../locales/ko.json';
 export interface AccessibilityIssue {
     type: string;
     message: string;
+    page: number;
+    location: string;
 }
 
 export interface AccessibilityReport {
@@ -23,8 +25,8 @@ export const getMockAccessibilityReport = async (docId: string): Promise<Accessi
     return {
         score: 92,
         issues: [
-            { type: 'alt-text', message: ko.validation.alt_text_missing },
-            { type: 'heading-order', message: ko.validation.heading_order }
+            { type: 'alt-text', message: ko.validation.alt_text_missing, page: 1, location: '헤더 이미지' },
+            { type: 'heading-order', message: ko.validation.heading_order, page: 2, location: '두 번째 문단' }
         ]
     };
 };

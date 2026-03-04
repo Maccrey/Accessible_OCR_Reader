@@ -13,11 +13,17 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-zinc-900">
-      <main className="flex min-h-screen w-full flex-col py-16 px-8 sm:px-16 bg-white dark:bg-black">
+    <div className="relative flex min-h-screen items-center justify-center font-sans overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-zinc-900 dark:via-black dark:to-zinc-900">
+
+      {/* Decorative Blur Blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-400/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+      <div className="absolute top-[20%] right-[-10%] w-96 h-96 bg-purple-400/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000"></div>
+      <div className="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-pink-400/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000"></div>
+
+      <main className="relative z-10 flex min-h-screen w-full flex-col py-16 px-8 sm:px-16">
         {/* Header Section */}
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800">
-          <h1 className="text-2xl font-bold tracking-tight text-black dark:text-zinc-50">
+        <div className="flex items-center justify-between mb-8 pb-4 border-b border-zinc-200/50 dark:border-zinc-800/50">
+          <h1 className="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
             Accessible OCR Reader
           </h1>
         </div>
@@ -37,7 +43,7 @@ export default function Home() {
           <div className="flex flex-col flex-grow gap-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow">
               {/* Left: Original Viewer Area (Placeholder) */}
-              <div className="border border-zinc-200 dark:border-zinc-800 rounded shadow-inner p-4 flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+              <div className="border border-white/20 dark:border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] bg-white/30 dark:bg-black/40 backdrop-blur-md p-4 flex items-center justify-center text-zinc-500">
                 PDF Document Viewer Area
               </div>
 

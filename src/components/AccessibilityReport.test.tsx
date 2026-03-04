@@ -10,7 +10,7 @@ jest.mock('../services/accessibilityService', () => {
                 getReport: jest.fn().mockResolvedValue({
                     score: 92,
                     issues: [
-                        { type: 'alt-text', message: '대체 텍스트 누락' }
+                        { type: 'alt-text', message: '대체 텍스트 누락', page: 1, location: '헤더 이미지' }
                     ]
                 })
             };
@@ -24,7 +24,7 @@ describe('AccessibilityReport Component', () => {
 
         await waitFor(() => {
             expect(screen.getByText('92')).toBeInTheDocument();
-            expect(screen.getByText('• 대체 텍스트 누락')).toBeInTheDocument();
+            expect(screen.getByText('[1페이지 - 헤더 이미지] 대체 텍스트 누락')).toBeInTheDocument();
         });
     });
 });
