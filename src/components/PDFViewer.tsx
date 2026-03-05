@@ -36,11 +36,14 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
             const textContent = await page.getTextContent({ includeMarkedContent: true });
             console.log("PDFJS_DUMP:", JSON.stringify(textContent.items.filter((i: any) => i.str !== ' ').slice(0, 30)));
 
-            // Generate a Map of MCID (string or number) -> text string
             const mcidMap = new Map<string | number, string>();
             const mcidToItemsMap = new Map<string | number, number[]>();
 
-            let visualFallbackChunks: string[] = [];
+            interface ChunkData {
+                text: string;
+                items: number[];
+            }
+            let visualFallbackChunks: ChunkData[] = [];
             let currentMcidStack: (string | number)[] = [];
             let textItemCounter = 0;
 
@@ -107,26 +110,29 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     }
 
                     if (isNewParagraph && currentChunk) {
-                        visualFallbackChunks.push(currentChunk.trim());
+                        visualFallbackChunks.push({ text: currentChunk.trim(), items: [...tempFallbackIndices] });
                         currentChunk = "";
+                        tempFallbackIndices = [];
                     }
 
                     if (currentChunk.length > 0 && !currentChunk.endsWith(" ")) {
                         currentChunk += " ";
                     }
                     currentChunk += str;
+                    tempFallbackIndices.push(currentIndex);
                     lastY = currentY;
 
                     const endsWithTerminator = /[.?!]["']?$/.test(currentChunk);
                     if (endsWithTerminator) {
-                        visualFallbackChunks.push(currentChunk.trim());
+                        visualFallbackChunks.push({ text: currentChunk.trim(), items: [...tempFallbackIndices] });
                         currentChunk = "";
+                        tempFallbackIndices = [];
                         lastY = null;
                     }
                 }
 
                 if (currentChunk.trim().length > 0) {
-                    visualFallbackChunks.push(currentChunk.trim());
+                    visualFallbackChunks.push({ text: currentChunk.trim(), items: [...tempFallbackIndices] });
                 }
             }
 
@@ -318,46 +324,49 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
             }
 
             // 3. Fallback to Visual reading order if StructTree wasn't used or returned nothing
+            let finalChunks: ChunkData[] = [];
             if (!usedStructTree || chunks.length === 0) {
-                onTextExtracted(visualFallbackChunks);
+                finalChunks = visualFallbackChunks;
             } else {
-                // Post-process chunks to combine short sentences, similar to the visual logic 
-                // This ensures that TTS doesn't chop up natural phrases too heavily.
-                const processedLogicalChunks: string[] = [];
-                const processedLogicalIndices: number[][] = [];
-                let tempChunk = "";
-                let tempIndices: number[] = [];
+                finalChunks = chunks;
+            }
 
-                for (const chunk of chunks) {
-                    if (tempChunk.length > 0 && !tempChunk.endsWith(" ")) {
-                        tempChunk += " ";
-                    }
-                    tempChunk += chunk.text;
-                    tempIndices.push(...chunk.items);
+            // Post-process chunks to combine short sentences, similar to the visual logic 
+            // This ensures that TTS doesn't chop up natural phrases too heavily.
+            const processedLogicalChunks: string[] = [];
+            const processedLogicalIndices: number[][] = [];
+            let tempChunk = "";
+            let tempIndices: number[] = [];
 
-                    const endsWithTerminator = /[.?!]["']?$/.test(tempChunk);
-                    const hasPrefix = (prefix: string) => prefix && prefix.length > 0 && tempChunk.includes(prefix);
-
-                    if (endsWithTerminator ||
-                        hasPrefix(ko.validation.tts_alt_text_prefix) ||
-                        hasPrefix(ko.validation.tts_caption_prefix) ||
-                        hasPrefix(ko.validation.tts_list_prefix)) {
-
-                        processedLogicalChunks.push(tempChunk.trim());
-                        processedLogicalIndices.push([...tempIndices]);
-
-                        tempChunk = "";
-                        tempIndices = [];
-                    }
+            for (const chunk of finalChunks) {
+                if (tempChunk.length > 0 && !tempChunk.endsWith(" ")) {
+                    tempChunk += " ";
                 }
-                if (tempChunk.trim().length > 0) {
+                tempChunk += chunk.text;
+                tempIndices.push(...chunk.items);
+
+                const endsWithTerminator = /[.?!]["']?$/.test(tempChunk);
+                const hasPrefix = (prefix: string) => prefix && prefix.length > 0 && tempChunk.includes(prefix);
+
+                if (endsWithTerminator ||
+                    hasPrefix(ko.validation.tts_alt_text_prefix) ||
+                    hasPrefix(ko.validation.tts_caption_prefix) ||
+                    hasPrefix(ko.validation.tts_list_prefix)) {
+
                     processedLogicalChunks.push(tempChunk.trim());
                     processedLogicalIndices.push([...tempIndices]);
-                }
 
-                (window as any).__globalItemIndices = processedLogicalIndices;
-                onTextExtracted(processedLogicalChunks);
+                    tempChunk = "";
+                    tempIndices = [];
+                }
             }
+            if (tempChunk.trim().length > 0) {
+                processedLogicalChunks.push(tempChunk.trim());
+                processedLogicalIndices.push([...tempIndices]);
+            }
+
+            (window as any).__globalItemIndices = processedLogicalIndices;
+            onTextExtracted(processedLogicalChunks);
         } catch (e) {
             console.error("Failed to extract PDF text", e);
             onTextExtracted([]);
@@ -385,22 +394,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 return textItem.str; // Skip highlighting duplicate words elsewhere on the page!
             }
 
-            // 2. Fallback Substring Highlight (for Alt Texts or Unmapped Fallback chunks)
-            const normalizedActiveText = currentActiveText.replace(/\s+/g, '');
-            const normalizedItemStr = textItem.str.replace(/\s+/g, '');
-
-            if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
-                // Image Alt text reading: We want a red highlight.
-                const prefixLength = ko.validation.tts_alt_text_prefix.replace(/\s+/g, '').length;
-                const pureAltText = normalizedActiveText.substring(prefixLength);
-
-                if (pureAltText.includes(normalizedItemStr) || normalizedItemStr.includes(pureAltText)) {
-                    return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
-                }
-            } else if (normalizedActiveText.includes(normalizedItemStr)) {
-                // Standard text reading: Blue highlight
-                return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
-            }
+            // 2. We now strictly map everything, so we do not fallback to broad substring searches anymore.
+            // This prevents duplicate highlights. If `activeIndices` is unexpectedly empty, we don't highlight.
         }
 
         return textItem.str;
