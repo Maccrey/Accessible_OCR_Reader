@@ -24,7 +24,7 @@ export default function AccessibilityReport({ docId, onIssueClick }: Accessibili
     if (!report) return <div aria-live="polite">Loading...</div>;
 
     return (
-        <div className="p-6 border border-white/20 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] bg-white/30 backdrop-blur-md">
+        <div className="h-full overflow-y-auto p-6 border border-white/20 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] bg-white/30 backdrop-blur-md custom-scrollbar">
             <h2 className="text-xl font-bold mb-4 text-zinc-900 dark:text-zinc-100">Accessibility Report</h2>
             <div className="mb-4">
                 <span className="text-3xl font-extrabold text-blue-600">{report.score}</span>

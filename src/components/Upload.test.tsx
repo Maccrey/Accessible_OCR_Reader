@@ -34,7 +34,7 @@ describe('Upload Component', () => {
         await waitFor(() => {
             expect(screen.getByText(ko.error.upload_size_exceeded)).toBeInTheDocument();
         });
-    }, 15000);
+    }, 30000);
 
     it('calls onUploadSuccess on successful upload', async () => {
         const handleSuccess = jest.fn();

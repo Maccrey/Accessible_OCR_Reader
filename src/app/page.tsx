@@ -6,6 +6,7 @@ import AccessibilityReport from "../components/AccessibilityReport";
 import { AccessibilityIssue } from "../services/accessibilityService";
 import Reader from "../components/Reader";
 import dynamic from 'next/dynamic';
+import ko from '../locales/ko.json';
 
 const PDFViewer = dynamic(() => import('../components/PDFViewer'), {
   ssr: false,
@@ -222,9 +223,54 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right: Accessibility Report Toolpane */}
-              <div>
-                <AccessibilityReport docId={docId} onIssueClick={handleIssueClick} />
+              {/* Right: Accessibility Report & Subtitle UI */}
+              <div className="flex flex-col gap-4 h-[500px]">
+                {/* Top 50%: Accessibility Report */}
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <AccessibilityReport docId={docId} onIssueClick={handleIssueClick} />
+                </div>
+
+                {/* Bottom 50%: Cinema-style Subtitle UI */}
+                <div className="flex-1 min-h-0 bg-zinc-900/90 dark:bg-black/90 border border-zinc-800 rounded-xl p-6 shadow-2xl flex flex-col items-center justify-center relative overflow-hidden group">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-50"></div>
+
+                  {/* Subtle decorative background glow */}
+                  <div className="absolute inset-0 bg-blue-500/5 mix-blend-screen pointer-events-none"></div>
+
+                  <div className="relative z-10 w-full flex-grow flex items-center justify-center text-center overflow-hidden">
+                    {extractedText.length > 0 && ttsIndex >= 0 ? (
+                      (() => {
+                        const rawText = extractedText[ttsIndex] || "";
+                        const isAltText = rawText.startsWith(ko.validation.tts_alt_text_prefix);
+                        const displayText = isAltText
+                          ? rawText.replace(ko.validation.tts_alt_text_prefix, '[이미지] ')
+                          : rawText;
+
+                        // Dynamic font size heuristic to fit box without overflowing
+                        const getFontSize = (len: number) => {
+                          if (len < 15) return "text-4xl sm:text-5xl md:text-6xl";
+                          if (len < 35) return "text-3xl sm:text-4xl md:text-5xl";
+                          if (len < 70) return "text-2xl sm:text-3xl md:text-4xl";
+                          if (len < 130) return "text-xl sm:text-2xl md:text-3xl";
+                          if (len < 200) return "text-lg sm:text-xl md:text-2xl";
+                          return "text-base sm:text-lg md:text-xl";
+                        };
+
+                        return (
+                          <div className="w-full h-full overflow-y-auto custom-scrollbar flex items-center justify-center p-2">
+                            <p className={`${getFontSize(displayText.length)} font-black tracking-tight text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] leading-snug break-keep transition-all duration-300`}>
+                              {displayText}
+                            </p>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <p className="text-zinc-600 text-lg italic opacity-50">
+                        낭독을 시작하면 자막이 이곳에 표시됩니다.
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
