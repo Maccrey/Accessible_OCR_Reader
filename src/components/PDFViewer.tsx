@@ -279,9 +279,20 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
 
                         // Traverse children (default for non-overridden roles like P, Div, Sect, etc)
+                        const chunksLengthBefore = chunks.length;
+
                         if (node.children) {
                             for (const child of node.children) {
                                 traverseStructTree(child);
+                            }
+                        }
+
+                        // If this node and all of its descendants yielded absolutely no text chunks
+                        if (chunks.length === chunksLengthBefore) {
+                            // Emit mock OCR text for structural groups that are expected to contain text but are completely empty
+                            const textRoles = ['P', 'Text', 'Paragraph', 'Span', 'Div', 'Sect', 'Part', 'Document', 'BlockQuote', 'L', 'LI', 'LBody', 'TD', 'TH'];
+                            if (!node.role || textRoles.includes(node.role) || !node.children || node.children.length === 0) {
+                                addChunk(ko.validation.mock_ocr_text);
                             }
                         }
                     };
