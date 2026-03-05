@@ -102,9 +102,19 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     const traverseStructTree = (node: any) => {
                         if (!node) return;
 
-                        // Check if node is a content item (leaf sequence pointing to MCID)
-                        if (node.type === "contentItem" || typeof node.id === 'string' || typeof node.id === 'number') {
-                            // Sometimes mcid is passed in node.mcid or node.id depending on pdfjs version 
+                        // Check if node is an MCID (number)
+                        if (typeof node === 'number') {
+                            if (mcidMap.has(node)) {
+                                const text = mcidMap.get(node);
+                                if (text && text.trim().length > 0) {
+                                    chunks.push(text.trim());
+                                }
+                            }
+                            return;
+                        }
+
+                        // Check if node is a content item leaf
+                        if (node.type === "contentItem") {
                             const mcid = node.mcid !== undefined ? node.mcid : (typeof node.id === 'number' ? node.id : null);
                             if (mcid !== null && mcidMap.has(mcid)) {
                                 const text = mcidMap.get(mcid);
@@ -112,7 +122,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                     chunks.push(text.trim());
                                 }
                             }
-                            return; // No children for leaf content item typically, but we should continue if there are
+                            return;
                         }
 
                         // Handle specific roles
@@ -123,8 +133,12 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             // Extract caption text recursively from this node's MCIDs
                             const extractTextFromMCIDs = (capNode: any): string => {
                                 let capText = "";
-                                if (capNode.type === "contentItem" || typeof capNode.id === 'number') {
-                                    const mcid = capNode.mcid !== undefined ? capNode.mcid : capNode.id;
+                                if (typeof capNode === 'number') {
+                                    if (mcidMap.has(capNode)) {
+                                        capText += mcidMap.get(capNode) + " ";
+                                    }
+                                } else if (capNode.type === "contentItem") {
+                                    const mcid = capNode.mcid !== undefined ? capNode.mcid : (typeof capNode.id === 'number' ? capNode.id : undefined);
                                     if (mcid !== undefined && mcidMap.has(mcid)) {
                                         capText += mcidMap.get(mcid) + " ";
                                     }
@@ -201,8 +215,13 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
         // or passing enough data to keep track of the text layer index mapping.
         const currentActiveText = window.__globalExtractedText ? window.__globalExtractedText[ttsIndex] : null;
 
-        if (currentActiveText && textItem.str.trim().length > 0 && currentActiveText.includes(textItem.str.trim())) {
-            return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+        if (currentActiveText && textItem.str.trim().length > 0) {
+            // Normalize spaces to prevent matching failures caused by chunk space insertions
+            const normalizedActiveText = currentActiveText.replace(/\s+/g, '');
+            const normalizedItemStr = textItem.str.replace(/\s+/g, '');
+            if (normalizedActiveText.includes(normalizedItemStr)) {
+                return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+            }
         }
 
         return textItem.str;
