@@ -573,19 +573,9 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 return textItem.str;
             }
 
-            // 2. Fallback Substring Highlight (EXCLUSIVELY for Alt Texts that lack strict MCID mapping)
-            // This prevents duplicate highlights for normal paragraphs while permitting images to find text loosely.
-            if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
-                const normalizedActiveText = currentActiveText.replace(/\s+/g, '');
-                const normalizedItemStr = textItem.str.replace(/\s+/g, '');
+            // 2. Alt text chunks have items: [] (no physical PDF text spans — the figure is an image).
+            // There is nothing to highlight. Return the span unchanged.
 
-                const prefixLength = ko.validation.tts_alt_text_prefix.replace(/\s+/g, '').length;
-                const pureAltText = normalizedActiveText.substring(prefixLength);
-
-                if (pureAltText.includes(normalizedItemStr) || normalizedItemStr.includes(pureAltText)) {
-                    return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
-                }
-            }
         }
 
         return textItem.str;
