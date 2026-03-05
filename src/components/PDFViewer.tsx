@@ -17,6 +17,8 @@ declare global {
         __lastTtsIndex?: number;
         // Maps textItemCounter index → {text, x, y} for position-based span verification
         __itemMetaMap?: Map<number, { text: string; x: number; y: number }>;
+        // The best contiguous cluster of indices for the current TTS chunk
+        __validHighlightIndices?: Set<number>;
     }
 }
 
@@ -476,42 +478,53 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
         if (currentActiveText && textItem.str.trim().length > 0) {
 
-            // 1. Precise Node Highlight (Exact index + position + text verification)
+            // 1. Precise Node Highlight
+            // activeIndices may contain scattered "false positive" indices from MCID
+            // stack inheritance. We find the LARGEST contiguous cluster of indices
+            // (sorted; consecutive entries must be within MAX_INDEX_GAP of each other)
+            // and only highlight spans whose itemIndex is in that cluster.
             if (activeIndices && activeIndices.length > 0) {
-                // Initialize tracking set: Reset when TTS index changes
+                // Initialize: compute validIndices cluster on ttsIndex change
                 if (window.__lastTtsIndex !== ttsIndex) {
                     window.__highlightedIndicesSet = new Set<number>();
                     window.__lastTtsIndex = ttsIndex;
-                }
 
-                if (activeIndices.includes(itemIndex)) {
-                    if (!window.__highlightedIndicesSet?.has(itemIndex)) {
-                        // Triple-layer verification: the stored metadata for this index must
-                        // match the actual span text and page position.
-                        // This catches any stray index collisions where the mapping is wrong.
-                        const metaMap = window.__itemMetaMap;
-                        const storedMeta = metaMap?.get(itemIndex);
-                        const actualText = textItem.str.trim();
-                        const actualX = Math.round(textItem.transform?.[4] ?? -1);
-                        const actualY = Math.round(textItem.transform?.[5] ?? -1);
+                    // Sort the active indices numerically
+                    const sorted: number[] = [...activeIndices].sort((a, b) => a - b);
 
-                        const positionAndTextMatch = !storedMeta || (
-                            storedMeta.text === actualText &&
-                            Math.abs(storedMeta.x - actualX) <= 1 &&
-                            Math.abs(storedMeta.y - actualY) <= 1
-                        );
-
-                        if (positionAndTextMatch) {
-                            window.__highlightedIndicesSet?.add(itemIndex);
-
-                            if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
-                                return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
-                            }
-                            return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                    // Split into contiguous groups (gap ≤ 5 between consecutive items)
+                    const MAX_INDEX_GAP = 5;
+                    const groups: number[][] = [];
+                    let currentGroup: number[] = [sorted[0]];
+                    for (let i = 1; i < sorted.length; i++) {
+                        if (sorted[i] - sorted[i - 1] <= MAX_INDEX_GAP) {
+                            currentGroup.push(sorted[i]);
+                        } else {
+                            groups.push(currentGroup);
+                            currentGroup = [sorted[i]];
                         }
                     }
+                    groups.push(currentGroup);
+
+                    // Pick the largest group (most indices = most likely the real paragraph)
+                    const bestGroup = groups.reduce((best, g) => g.length > best.length ? g : best, []);
+
+                    // Store as a Set for O(1) lookup in subsequent renderer calls
+                    (window as any).__validHighlightIndices = new Set<number>(bestGroup);
                 }
-                // Index found but not valid — do NOT highlight anything else on the page
+
+                const validIndices: Set<number> = (window as any).__validHighlightIndices ?? new Set();
+
+                if (validIndices.has(itemIndex) && !window.__highlightedIndicesSet?.has(itemIndex)) {
+                    window.__highlightedIndicesSet?.add(itemIndex);
+
+                    if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
+                        return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                    }
+                    return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                }
+
+                // Not in valid cluster — do NOT highlight
                 return textItem.str;
             }
 
