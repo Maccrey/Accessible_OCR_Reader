@@ -150,9 +150,18 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 if (structTree) {
                     usedStructTree = true;
 
+                    // Track which itemIndices have been "claimed" by a chunk in this traversal.
+                    // This prevents the same visual text span from being included in multiple
+                    // chunks' activeIndices — which caused every "2" on the page to highlight
+                    // when any chunk reading "2" became active.
+                    const claimedItemIndices = new Set<number>();
+
                     const addChunk = (newText: string, items: number[] = [], standalone: boolean = false) => {
                         if (!newText) return;
-                        chunks.push({ text: newText, items, standalone });
+                        // Only keep items not yet assigned to a previous chunk
+                        const freshItems = items.filter(idx => !claimedItemIndices.has(idx));
+                        freshItems.forEach(idx => claimedItemIndices.add(idx));
+                        chunks.push({ text: newText, items: freshItems, standalone });
                     };
 
                     const traverseStructTree = (node: any) => {
