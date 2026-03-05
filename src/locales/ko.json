@@ -20,6 +20,8 @@
     "alt_text_missing": "대체 텍스트 누락",
     "heading_order": "제목 순서 오류",
     "mock_ocr_text": "이 문서는 OCR을 통해 추출된 가상 텍스트입니다.",
-    "issue_format": "[{page}페이지 - {location}] {message}"
+    "issue_format": "[{page}페이지 - {location}] {message}",
+    "tts_alt_text_prefix": "도형 대체텍스트: ",
+    "tts_caption_prefix": "캡션: "
   }
 }

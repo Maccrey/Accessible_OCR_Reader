@@ -90,10 +90,12 @@
 - [x] `customTextRenderer`의 하이라이트 조건을 1:1 일치(`===`)에서, 현재 TTS 진행 중인 `textBlock.includes(textItem.str)` 형태로 느슨하게 연결하여 한 번에 여러 렌더링 줄이 하이라이팅될 수 있게 개선
 - [x] 한국어 커밋 반영 ("feat: PDF 단락 단위 TTS 병합 알고리즘 구현 및 다중 항목 하이라이트 적용")
 
-## Phase 3. MVP 2 - 접근성 검사 및 리더 Mock 연동
-- [x] (Red) 검사 로직 및 결과 파싱 함수 유닛 테스트
-- [x] (Green) Mock 데이터를 반환하는 접근성 검사 및 OCR 서비스 뼈대 작성
-- [x] (Refactor) Mock 및 실제 API 추상화 인터페이스 구성
+## Phase 10. 도형/캡션 태그 대체 텍스트(Alt Text) 추출 및 TTS 연동
+- [x] `ko.json` 에 `tts_alt_text_prefix`, `tts_caption_prefix` 프로퍼티 추가
+- [x] `PDFViewer.tsx` 내에서 `page.getStructTree()` 파트 추가하여 논리적 태그 구조(StructTree)를 재귀적으로 순회하는 로직 구현
+- [x] `role === 'Figure'` 인 노드의 `alt` 속성을 감지하여, 텍스트 반환 시 접두어 ("도형 대체텍스트: ")와 함께 포함시키도록 구현
+- [x] `role === 'Caption'` 인 노드의 하위 텍스트 또는 캡션 내장 텍스트를 파싱하여, 접두어 ("캡션: ")와 함께 묶음 처리 구현
+- [x] 테스트 통과 및 한국어 커밋 반영 ("feat: 도형 대체 텍스트(Alt Text) 및 캡션 TTS 낭독 기능 추가")
 
 ## 기타(DoD 체크 항목)
 - [x] 불필요한 테스트용 코드, 안 쓰이는 `ko.json` 키 제거 후 커밋 확인

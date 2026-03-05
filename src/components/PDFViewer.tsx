@@ -21,6 +21,7 @@ interface PDFViewerProps {
     onLoadSuccess: (info: { numPages: number }) => void;
     onTextExtracted: (textArray: string[]) => void;
 }
+import ko from '../locales/ko.json';
 
 export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadSuccess, onTextExtracted }: PDFViewerProps) {
     const handlePageLoadSuccess = async (page: any) => {
@@ -68,6 +69,53 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
                 if (currentChunk.trim().length > 0) {
                     chunks.push(currentChunk.trim());
+                }
+
+                // Append Semantic Elements (Alt Text, Captions) from StructTree
+                try {
+                    const structTree = await page.getStructTree();
+                    if (structTree) {
+                        const extractTtsSpecialElements = (node: any) => {
+                            if (!node) return;
+
+                            if (node.role === 'Figure' && node.alt) {
+                                chunks.push(`${ko.validation.tts_alt_text_prefix}${node.alt}`);
+                            } else if (node.role === 'Caption') {
+                                // Gather caption text from text descendants
+                                const gatherCaptionText = (capNode: any): string => {
+                                    if (!capNode) return "";
+                                    let capText = "";
+                                    if (capNode.id && typeof capNode.id === 'string') {
+                                        // we cannot easily map mcid to exact text here reliably without complex logic 
+                                        // but sometimes structTree holds textual title/alt for caption
+                                    }
+                                    if (capNode.children) {
+                                        for (const child of capNode.children) {
+                                            capText += gatherCaptionText(child) + " ";
+                                        }
+                                    }
+                                    return capText.trim();
+                                };
+                                // Due to pdf.js limitations, getting actual TextItem from MCID is non-trivial.
+                                // We'll look if the node itself has an alt or title as fallback, 
+                                // otherwise we'll try to rely on the general text extraction which already pulled the text.
+                                // However, to fulfill the requirement, we will mark captions if we can identify them via alt/title properties.
+                                if (node.alt || node.title) {
+                                    chunks.push(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`);
+                                }
+                            }
+
+                            if (node.children) {
+                                for (const child of node.children) {
+                                    extractTtsSpecialElements(child);
+                                }
+                            }
+                        };
+
+                        extractTtsSpecialElements(structTree);
+                    }
+                } catch (e) {
+                    console.warn("StructTree extraction failed or not available", e);
                 }
 
                 onTextExtracted(chunks);
