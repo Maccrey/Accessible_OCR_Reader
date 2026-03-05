@@ -209,7 +209,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const text = mcidMap.has(node) ? mcidMap.get(node) : "";
                             const itms = mcidToItemsMap.get(node) || [];
                             if (text && text.trim().length > 0) {
-                                addChunk(text.trim(), itms);
+                                addChunk(text.trim(), itms, true);
                             }
                             return;
                         }
@@ -221,7 +221,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                 const text = mcidMap.has(mcid) ? mcidMap.get(mcid) : "";
                                 const itms = mcidToItemsMap.get(mcid) || [];
                                 if (text && text.trim().length > 0) {
-                                    addChunk(text.trim(), itms);
+                                    addChunk(text.trim(), itms, true);
                                 }
                             }
                             return;
@@ -307,23 +307,23 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
                         else if (node.role === 'P' || node.role === 'Div' || node.role === 'Sect' || node.role === 'Document' || node.role === 'Part' || node.role === 'Art' || !node.role) {
                             // Standard Paragraphs, Sections, Documents, non-roles, etc.
-                            // If it's a structural wrapper leaf node that has content directly, we can standalone mark it
+                            // Only extract as a single standalone block if ALL children are leaf content nodes.
+                            // If ANY child is a structural element (sub-P, L, Table, etc.), fall through to
+                            // normal traversal to avoid merging entire sections into one chunk.
                             if (node.children) {
-                                let hasBlockLevelContent = false;
-                                for (const child of node.children) {
-                                    if (child.type === 'contentItem' || child.type === 'content') {
-                                        hasBlockLevelContent = true;
-                                        break;
-                                    }
-                                }
-                                if (hasBlockLevelContent) {
+                                const allAreLeafContent = node.children.every(
+                                    (child: any) => child.type === 'contentItem' || child.type === 'content' ||
+                                        typeof child === 'number' || typeof child === 'string'
+                                );
+                                if (allAreLeafContent) {
                                     const data = extractDataFromMCIDs(node);
                                     if (data.text.trim().length > 0) {
                                         addChunk(data.text.trim(), data.items, true);
                                     }
-                                    return; // Extracted as standalone block, do not traverse deeper
+                                    return; // All leaf — emit as one standalone block, stop here
                                 }
                             }
+                            // Otherwise fall through to traverse children individually
                         }
                         else if (node.role === 'L') {
                             // List
@@ -336,30 +336,39 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             return;
                         }
                         else if (node.role === 'LI' || node.role === 'LBody' || node.role === 'Lbl') {
-                            // List Items
+                            // List Items — traverse children individually to preserve per-item granularity
                             if (node.children) {
-                                let extractDeep = false;
-                                if (node.role === 'Lbl' || node.role === 'LBody') {
-                                    extractDeep = true;
-                                }
-                                if (extractDeep) {
-                                    const data = extractDataFromMCIDs(node);
-                                    if (data.text.trim().length > 0) {
-                                        addChunk(data.text.trim(), data.items, true);
-                                    }
-                                    return;
+                                for (const child of node.children) {
+                                    traverseStructTree(child);
                                 }
                             }
                         }
                         else if (node.role === 'TR' || node.role === 'TH' || node.role === 'TD') {
-                            // Table elements 
+                            // Table elements
                             if (node.role === 'TH' || node.role === 'TD') {
-                                const data = extractDataFromMCIDs(node);
-                                if (data.text.trim().length > 0) {
-                                    addChunk(data.text.trim(), data.items, true);
+                                // Only extract as a single block if all children are leaf content
+                                if (node.children) {
+                                    const allAreLeafContent = node.children.every(
+                                        (child: any) => child.type === 'contentItem' || child.type === 'content' ||
+                                            typeof child === 'number' || typeof child === 'string'
+                                    );
+                                    if (allAreLeafContent) {
+                                        const data = extractDataFromMCIDs(node);
+                                        if (data.text.trim().length > 0) {
+                                            addChunk(data.text.trim(), data.items, true);
+                                        }
+                                        return;
+                                    }
+                                    // Otherwise traverse the cell's children individually
                                 }
-                                return;
                             }
+                            // TR and complex TH/TD: traverse children
+                            if (node.children) {
+                                for (const child of node.children) {
+                                    traverseStructTree(child);
+                                }
+                            }
+                            return;
                         }
 
                         // Traverse children (default for non-overridden roles like P, Div, Sect, etc)
