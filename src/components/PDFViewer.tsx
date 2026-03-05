@@ -332,7 +332,18 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
             // Normalize spaces to prevent matching failures caused by chunk space insertions
             const normalizedActiveText = currentActiveText.replace(/\s+/g, '');
             const normalizedItemStr = textItem.str.replace(/\s+/g, '');
-            if (normalizedActiveText.includes(normalizedItemStr)) {
+
+            if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
+                // Image Alt text reading: We want a red highlight.
+                // Note: The on-screen text won't contain "이미지, ", so we strip it for the visual comparison.
+                const prefixLength = ko.validation.tts_alt_text_prefix.replace(/\s+/g, '').length;
+                const pureAltText = normalizedActiveText.substring(prefixLength);
+
+                if (pureAltText.includes(normalizedItemStr) || normalizedItemStr.includes(pureAltText)) {
+                    return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                }
+            } else if (normalizedActiveText.includes(normalizedItemStr)) {
+                // Standard text reading: Blue highlight
                 return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
             }
         }

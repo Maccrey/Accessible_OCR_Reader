@@ -94,7 +94,13 @@ export default function Home() {
       return;
     }
 
-    const textToRead = extractedText[ttsIndex];
+    let textToRead = extractedText[ttsIndex];
+    // Remove the visually stored Image prefix from the spoken utterance
+    const altPrefix = "이미지, ";
+    if (textToRead.startsWith(altPrefix)) {
+      textToRead = textToRead.substring(altPrefix.length).trim();
+    }
+
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.lang = 'ko-KR';
     utterance.rate = ttsSpeed;
