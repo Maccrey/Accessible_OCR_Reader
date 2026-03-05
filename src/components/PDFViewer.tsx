@@ -102,6 +102,33 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     const traverseStructTree = (node: any) => {
                         if (!node) return;
 
+                        // 1. Skip Artifacts (Background/decorative elements)
+                        if (node.role === 'Artifact') {
+                            return;
+                        }
+
+                        // Helper function to extract all MCID text deeply from this node's children
+                        const extractTextFromMCIDs = (capNode: any): string => {
+                            let capText = "";
+                            if (!capNode) return capText;
+
+                            if (typeof capNode === 'number') {
+                                if (mcidMap.has(capNode)) {
+                                    capText += mcidMap.get(capNode) + " ";
+                                }
+                            } else if (capNode.type === "contentItem") {
+                                const mcid = capNode.mcid !== undefined ? capNode.mcid : (typeof capNode.id === 'number' ? capNode.id : undefined);
+                                if (mcid !== undefined && mcidMap.has(mcid)) {
+                                    capText += mcidMap.get(mcid) + " ";
+                                }
+                            } else if (capNode.children) {
+                                for (const child of capNode.children) {
+                                    capText += extractTextFromMCIDs(child) + " ";
+                                }
+                            }
+                            return capText;
+                        };
+
                         // Check if node is an MCID (number)
                         if (typeof node === 'number') {
                             if (mcidMap.has(node)) {
@@ -125,45 +152,88 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             return;
                         }
 
-                        // Handle specific roles
+                        // Handle specific structural roles
                         if (node.role === 'Figure' && node.alt) {
                             chunks.push(`${ko.validation.tts_alt_text_prefix}${node.alt}`);
                         }
                         else if (node.role === 'Caption') {
-                            // Extract caption text recursively from this node's MCIDs
-                            const extractTextFromMCIDs = (capNode: any): string => {
-                                let capText = "";
-                                if (typeof capNode === 'number') {
-                                    if (mcidMap.has(capNode)) {
-                                        capText += mcidMap.get(capNode) + " ";
-                                    }
-                                } else if (capNode.type === "contentItem") {
-                                    const mcid = capNode.mcid !== undefined ? capNode.mcid : (typeof capNode.id === 'number' ? capNode.id : undefined);
-                                    if (mcid !== undefined && mcidMap.has(mcid)) {
-                                        capText += mcidMap.get(mcid) + " ";
-                                    }
-                                } else if (capNode.children) {
-                                    for (const child of capNode.children) {
-                                        capText += extractTextFromMCIDs(child) + " ";
-                                    }
-                                }
-                                return capText;
-                            };
-
                             const fullCaptionText = extractTextFromMCIDs(node).trim();
-
                             if (fullCaptionText) {
                                 chunks.push(`${ko.validation.tts_caption_prefix}${fullCaptionText}`);
                             } else if (node.alt || node.title) {
-                                // Fallback to alt/title if no MCID text was found inside Caption
                                 chunks.push(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`);
                             }
-
-                            // Prevent traversal of children since we already gathered them for the Caption
                             return;
                         }
+                        else if (node.role && /^H[1-6]$/.test(node.role)) {
+                            // Headings: H1, H2, H3, H4, H5, H6
+                            const level = node.role.substring(1);
+                            const headingText = extractTextFromMCIDs(node).trim();
+                            if (headingText) {
+                                chunks.push(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${headingText}`);
+                            }
+                            return;
+                        }
+                        else if (node.role === 'Table') {
+                            // Table
+                            chunks.push(ko.validation.tts_table_prefix.trim());
+                            // Fall through to traverse the table's children (TR, TH, TD, cell contents)
+                            if (node.children) {
+                                for (const child of node.children) {
+                                    traverseStructTree(child);
+                                }
+                            }
+                            return;
+                        }
+                        else if (node.role === 'Formula') {
+                            // Formula
+                            const formulaText = extractTextFromMCIDs(node).trim();
+                            if (formulaText) {
+                                chunks.push(`${ko.validation.tts_formula_prefix}${formulaText}`);
+                            } else if (node.alt) {
+                                chunks.push(`${ko.validation.tts_formula_prefix}${node.alt}`);
+                            }
+                            return;
+                        }
+                        else if (node.role === 'Form') {
+                            // Form Field
+                            const formText = extractTextFromMCIDs(node).trim();
+                            if (formText) {
+                                chunks.push(`${ko.validation.tts_form_prefix}${formText}`);
+                            } else if (node.alt || node.title) {
+                                chunks.push(`${ko.validation.tts_form_prefix}${node.alt || node.title}`);
+                            }
+                            return;
+                        }
+                        else if (node.role === 'Note') {
+                            // Note
+                            const noteText = extractTextFromMCIDs(node).trim();
+                            if (noteText) {
+                                chunks.push(`${ko.validation.tts_note_prefix}${noteText}`);
+                            }
+                            return;
+                        }
+                        else if (node.role === 'Reference') {
+                            // Reference
+                            const refText = extractTextFromMCIDs(node).trim();
+                            if (refText) {
+                                chunks.push(`${ko.validation.tts_reference_prefix}${refText}`);
+                            }
+                            return;
+                        }
+                        else if (node.role === 'P' || node.role === 'Div' || node.role === 'Sect' || node.role === 'Document' || node.role === 'Part' || node.role === 'Art' || !node.role) {
+                            // Standard Paragraphs, Sections, Documents, non-roles, etc.
+                            // We shouldn't stop traversing, these are just grouping nodes.
+                            // We will fall through to the children traversal below.
+                        }
+                        else if (node.role === 'L' || node.role === 'LI' || node.role === 'LBody' || node.role === 'Lbl') {
+                            // Lists and List Items - handle gracefully by traversing into children
+                        }
+                        else if (node.role === 'TR' || node.role === 'TH' || node.role === 'TD') {
+                            // Table elements - traverse descendants normally
+                        }
 
-                        // Traverse children
+                        // Traverse children (default for non-overridden roles like P, Div, Sect, etc)
                         if (node.children) {
                             for (const child of node.children) {
                                 traverseStructTree(child);
