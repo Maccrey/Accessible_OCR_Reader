@@ -30,32 +30,51 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
             // 1. Fetch text content with marked content (MCID) included for struct tree mapping
             const textContent = await page.getTextContent({ includeMarkedContent: true });
+            console.log("PDFJS_DUMP:", JSON.stringify(textContent.items.filter((i: any) => i.str !== ' ').slice(0, 30)));
 
             // Generate a Map of MCID -> text string
             const mcidMap = new Map<number, string>();
             let visualFallbackChunks: string[] = [];
+            let currentMcidStack: number[] = [];
 
             if (textContent && textContent.items) {
                 let currentChunk = "";
                 let lastY: number | null = null;
 
                 for (const item of textContent.items as any[]) {
-                    if (item.type === 'mcid') {
-                        // Beginning of marked content sequence, or single item. We handle individual text items below which may have mcid assigned.
+                    // Handle PDF.js marked content stream tokens
+                    if (item.type === 'beginMarkedContent' || item.type === 'beginMarkedContentProps') {
+                        let activeMcid = item.mcid !== undefined ? item.mcid : null;
+                        if (activeMcid === null && typeof item.id === 'number') {
+                            activeMcid = item.id;
+                        } else if (activeMcid === null && typeof item.id === 'string') {
+                            const match = item.id.match(/mcid(\d+)/i);
+                            if (match) activeMcid = parseInt(match[1], 10);
+                        }
+                        currentMcidStack.push(activeMcid !== null ? activeMcid : -1);
+                        continue;
+                    } else if (item.type === 'endMarkedContent') {
+                        currentMcidStack.pop();
                         continue;
                     }
 
                     const str = item.str ? item.str.trim() : "";
                     if (!str) continue;
 
-                    // If this text item is tied to an MCID, store it mapped
-                    // Some pdfjs versions put mcid on the item directly if includeMarkedContent is true
-                    if (item.hasMarkedContent && item.mcid !== undefined) {
-                        const existing = mcidMap.get(item.mcid) || "";
-                        mcidMap.set(item.mcid, existing + (existing ? " " : "") + str);
-                    } else if (item.mcid !== undefined) {
-                        const existing = mcidMap.get(item.mcid) || "";
-                        mcidMap.set(item.mcid, existing + (existing ? " " : "") + str);
+                    // If this text item is tied to an MCID context, store it mapped
+                    let matchedMcid: number | null = item.mcid !== undefined ? item.mcid : null;
+                    if (matchedMcid === null) {
+                        for (let i = currentMcidStack.length - 1; i >= 0; i--) {
+                            if (currentMcidStack[i] !== -1) {
+                                matchedMcid = currentMcidStack[i];
+                                break;
+                            }
+                        }
+                    }
+
+                    if (matchedMcid !== null) {
+                        const existing = mcidMap.get(matchedMcid) || "";
+                        mcidMap.set(matchedMcid, existing + (existing ? " " : "") + str);
                     }
 
                     // --- Build visual fallback chunks just in case StructTree is missing ---

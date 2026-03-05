@@ -21,7 +21,7 @@
     "heading_order": "제목 순서 오류",
     "mock_ocr_text": "이 문서는 OCR을 통해 추출된 가상 텍스트입니다.",
     "issue_format": "[{page}페이지 - {location}] {message}",
-    "tts_alt_text_prefix": "도형 대체텍스트: ",
+    "tts_alt_text_prefix": "",
     "tts_caption_prefix": "캡션: ",
     "tts_heading_prefix": "제목 레벨 {level}: ",
     "tts_table_prefix": "표 시작, ",
