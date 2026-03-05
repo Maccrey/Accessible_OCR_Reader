@@ -32,26 +32,24 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
             const textContent = await page.getTextContent({ includeMarkedContent: true });
             console.log("PDFJS_DUMP:", JSON.stringify(textContent.items.filter((i: any) => i.str !== ' ').slice(0, 30)));
 
-            // Generate a Map of MCID -> text string
-            const mcidMap = new Map<number, string>();
+            // Generate a Map of MCID (string or number) -> text string
+            const mcidMap = new Map<string | number, string>();
             let visualFallbackChunks: string[] = [];
-            let currentMcidStack: number[] = [];
+            let currentMcidStack: (string | number)[] = [];
 
             if (textContent && textContent.items) {
                 let currentChunk = "";
                 let lastY: number | null = null;
+                const UNKNOWN_MARKER = 'UNKNOWN_MARKER';
 
                 for (const item of textContent.items as any[]) {
                     // Handle PDF.js marked content stream tokens
                     if (item.type === 'beginMarkedContent' || item.type === 'beginMarkedContentProps') {
-                        let activeMcid = item.mcid !== undefined ? item.mcid : null;
-                        if (activeMcid === null && typeof item.id === 'number') {
-                            activeMcid = item.id;
-                        } else if (activeMcid === null && typeof item.id === 'string') {
-                            const match = item.id.match(/mcid(\d+)/i);
-                            if (match) activeMcid = parseInt(match[1], 10);
+                        let activeMcidId: string | number | null = item.mcid !== undefined ? item.mcid : null;
+                        if (activeMcidId === null && item.id !== undefined) {
+                            activeMcidId = item.id;
                         }
-                        currentMcidStack.push(activeMcid !== null ? activeMcid : -1);
+                        currentMcidStack.push(activeMcidId !== null ? activeMcidId : UNKNOWN_MARKER);
                         continue;
                     } else if (item.type === 'endMarkedContent') {
                         currentMcidStack.pop();
@@ -61,20 +59,27 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     const str = item.str ? item.str.trim() : "";
                     if (!str) continue;
 
-                    // If this text item is tied to an MCID context, store it mapped
-                    let matchedMcid: number | null = item.mcid !== undefined ? item.mcid : null;
-                    if (matchedMcid === null) {
+                    // Support mapping to both direct items and the wrapper context
+                    let matchedIds: (string | number)[] = [];
+                    if (item.mcid !== undefined) {
+                        matchedIds.push(item.mcid);
+                    }
+                    if (item.id !== undefined) {
+                        matchedIds.push(item.id);
+                    }
+
+                    if (matchedIds.length === 0) {
                         for (let i = currentMcidStack.length - 1; i >= 0; i--) {
-                            if (currentMcidStack[i] !== -1) {
-                                matchedMcid = currentMcidStack[i];
+                            if (currentMcidStack[i] !== UNKNOWN_MARKER) {
+                                matchedIds.push(currentMcidStack[i]);
                                 break;
                             }
                         }
                     }
 
-                    if (matchedMcid !== null) {
-                        const existing = mcidMap.get(matchedMcid) || "";
-                        mcidMap.set(matchedMcid, existing + (existing ? " " : "") + str);
+                    for (const activeId of matchedIds) {
+                        const existing = mcidMap.get(activeId) || "";
+                        mcidMap.set(activeId, existing + (existing ? " " : "") + str);
                     }
 
                     // --- Build visual fallback chunks just in case StructTree is missing ---
@@ -136,12 +141,12 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             let capText = "";
                             if (!capNode) return capText;
 
-                            if (typeof capNode === 'number') {
+                            if (typeof capNode === 'number' || typeof capNode === 'string') {
                                 if (mcidMap.has(capNode)) {
                                     capText += mcidMap.get(capNode) + " ";
                                 }
-                            } else if (capNode.type === "contentItem") {
-                                const mcid = capNode.mcid !== undefined ? capNode.mcid : (typeof capNode.id === 'number' ? capNode.id : undefined);
+                            } else if (capNode.type === "contentItem" || capNode.type === "content") {
+                                const mcid = capNode.mcid !== undefined ? capNode.mcid : capNode.id;
                                 if (mcid !== undefined && mcidMap.has(mcid)) {
                                     capText += mcidMap.get(mcid) + " ";
                                 }
@@ -153,8 +158,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             return capText;
                         };
 
-                        // Check if node is an MCID (number)
-                        if (typeof node === 'number') {
+                        // Check if node is an MCID (number or string natively)
+                        if (typeof node === 'number' || typeof node === 'string') {
                             const text = mcidMap.has(node) ? mcidMap.get(node) : "";
                             if (text && text.trim().length > 0) {
                                 addChunk(text.trim());
@@ -163,9 +168,9 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
 
                         // Check if node is a content item leaf
-                        if (node.type === "contentItem") {
-                            const mcid = node.mcid !== undefined ? node.mcid : (typeof node.id === 'number' ? node.id : null);
-                            if (mcid !== null) {
+                        if (node.type === "contentItem" || node.type === "content") {
+                            const mcid = node.mcid !== undefined ? node.mcid : node.id;
+                            if (mcid !== undefined && mcid !== null) {
                                 const text = mcidMap.has(mcid) ? mcidMap.get(mcid) : "";
                                 if (text && text.trim().length > 0) {
                                     addChunk(text.trim());

@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "str": "Dummy PDF file",
+      "dir": "ltr",
+      "width": 123.41130000000003,
+      "height": 16.1,
+      "transform": [
+        16.1,
+        0,
+        0,
+        16.1,
+        56.8,
+        758.1
+      ],
+      "fontName": "g_d0_f1",
+      "hasEOL": false
+    }
+  ],
+  "styles": {
+    "g_d0_f1": {
+      "fontFamily": "sans-serif",
+      "ascent": 0.9052734375,
+      "descent": -0.2119140625,
+      "vertical": false
+    }
+  },
+  "lang": null
+}

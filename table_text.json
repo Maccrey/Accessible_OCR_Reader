@@ -1,0 +1,1690 @@
+[
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc0",
+    "tag": "H1"
+  },
+  {
+    "str": "Example table",
+    "dir": "ltr",
+    "width": 91.31616000000001,
+    "height": 14.04,
+    "transform": [
+      14.04,
+      0,
+      0,
+      14.04,
+      72,
+      682.8
+    ],
+    "fontName": "g_d0_f1",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc1",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      15.96,
+      0,
+      0,
+      15.96,
+      72,
+      664.44
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "This is an example of a data table.",
+    "dir": "ltr",
+    "width": 220.05648000000002,
+    "height": 15.96,
+    "transform": [
+      15.96,
+      0,
+      0,
+      15.96,
+      72,
+      664.44
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc145",
+    "tag": "P"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc146",
+    "tag": "P"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc147",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      90,
+      621.24
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Disability",
+    "dir": "ltr",
+    "width": 46.488,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      90,
+      621.24
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Category",
+    "dir": "ltr",
+    "width": 44.56800000000001,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      90,
+      606.6
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc8",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 2.716000000000001,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      134.56799999999998,
+      606.6
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "str": "Participants",
+    "dir": "ltr",
+    "width": 59.50800000000002,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      167.16,
+      613.92
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc12",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 1.061000000000007,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      226.66799999999992,
+      613.92
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "str": "Ballots",
+    "dir": "ltr",
+    "width": 34.068000000000005,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      239.4,
+      621.24
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Completed",
+    "dir": "ltr",
+    "width": 54.684,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      239.4,
+      606.6
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc16",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      311.4,
+      628.56
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Ballots",
+    "dir": "ltr",
+    "width": 34.068000000000005,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      311.4,
+      628.56
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Incomplete/",
+    "dir": "ltr",
+    "width": 61.800000000000004,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      311.4,
+      613.92
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Terminated",
+    "dir": "ltr",
+    "width": 58.044,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      311.4,
+      599.28
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc20",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      448.2,
+      636.12
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Results",
+    "dir": "ltr",
+    "width": 35.988,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      448.2,
+      636.12
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Span"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc33",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      400.68,
+      608.76
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "Accuracy",
+    "dir": "ltr",
+    "width": 44.80800000000001,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      400.68,
+      608.76
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "TH"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc37",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 3.1359999999999957,
+    "height": 0,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      445.48800000000006,
+      608.76
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "str": "Time to",
+    "dir": "ltr",
+    "width": 38.13599999999994,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      483.12,
+      608.76
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": true
+  },
+  {
+    "str": "complete",
+    "dir": "ltr",
+    "width": 46.956,
+    "height": 12,
+    "transform": [
+      12,
+      0,
+      0,
+      12,
+      478.68,
+      591.96
+    ],
+    "fontName": "g_d0_f3",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Span"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc42",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "Blind",
+    "dir": "ltr",
+    "width": 22.58784000000002,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc46",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 7.475739130434784,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      112.58784,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "5",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      195.12,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc50",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.025608695652173,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      200.71728000000002,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "1",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      267.24,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc54",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.41691304347826,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      272.83728,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "4",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      343.68,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc58",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 4.43865217391304,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      349.27728,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "34.5%, n=1",
+    "dir": "ltr",
+    "width": 49.51439999999996,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      398.28,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc62",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 2.1454347826086977,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      447.7944,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "1199 sec, n=1",
+    "dir": "ltr",
+    "width": 61.393439999999856,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      471.48,
+      565.56
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Span"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc67",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "Low Vision",
+    "dir": "ltr",
+    "width": 48.024000000000015,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc71",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 5.171999999999999,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      138.024,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "5",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      195.12287999999998,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc75",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.025999999999998,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      200.72016,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "2",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      267.24719999999996,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc79",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.417000000000001,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      272.84448,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "3",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      343.68816,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc83",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 4.557999999999999,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      349.28544,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "98.3% n=2",
+    "dir": "ltr",
+    "width": 46.75439999999997,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      399.60576,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc85",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      394.9248,
+      514.20384
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "(97.7%, n=3)",
+    "dir": "ltr",
+    "width": 56.25983999999986,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      394.9248,
+      514.20384
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc89",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      471.48720000000003,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "1716 sec, n=3",
+    "dir": "ltr",
+    "width": 61.3934399999998,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      471.48720000000003,
+      539.64
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc91",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      468.24144,
+      514.20384
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "(1934 sec, n=2)",
+    "dir": "ltr",
+    "width": 68.01743999999987,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      468.24144,
+      514.20384
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Span"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc96",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "Dexterity",
+    "dir": "ltr",
+    "width": 41.24544000000001,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc100",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 5.7849999999999975,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      131.24544,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "5",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      195.11183999999997,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc104",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.026000000000001,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      200.70911999999998,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "4",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      267.23616,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc108",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.417000000000001,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      272.83344,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "1",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      343.67712,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc112",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 4.438999999999998,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      349.2744,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "98.3%, n=4",
+    "dir": "ltr",
+    "width": 49.51439999999996,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      398.28096,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc116",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 1.7759999999999987,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      447.79536,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "1672.1 sec, n=4",
+    "dir": "ltr",
+    "width": 69.67343999999976,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      467.4024,
+      488.28
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Span"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc121",
+    "tag": "P"
+  },
+  {
+    "str": "",
+    "dir": "ltr",
+    "width": 0,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": true
+  },
+  {
+    "str": "Mobility",
+    "dir": "ltr",
+    "width": 37.282080000000015,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      90,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc125",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.145,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      127.28208000000002,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "3",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      195.12288,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc129",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.026000000000001,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      200.72016000000002,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "3",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      267.2472,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc133",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 6.417000000000001,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      272.84448000000003,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "0",
+    "dir": "ltr",
+    "width": 5.59728,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      343.68816000000004,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc137",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 4.438999999999998,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      349.28544000000005,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "95.4%, n=3",
+    "dir": "ltr",
+    "width": 49.51439999999996,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      398.29200000000003,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc141",
+    "tag": "P"
+  },
+  {
+    "str": " ",
+    "dir": "ltr",
+    "width": 2.1449999999999982,
+    "height": 0,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      447.80640000000005,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "str": "1416 sec, n=3",
+    "dir": "ltr",
+    "width": 61.393439999999856,
+    "height": 11.04,
+    "transform": [
+      11.04,
+      0,
+      0,
+      11.04,
+      471.48720000000003,
+      462.36
+    ],
+    "fontName": "g_d0_f2",
+    "hasEOL": false
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Artifact"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": null,
+    "tag": "Span"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "endMarkedContent"
+  },
+  {
+    "type": "beginMarkedContentProps",
+    "id": "p98R_mc144",
+    "tag": "P"
+  },
+  {
+    "type": "endMarkedContent"
+  }
+]

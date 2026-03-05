@@ -1,0 +1,549 @@
+{
+  "children": [
+    {
+      "role": "Sect",
+      "children": [
+        {
+          "role": "H1",
+          "children": [
+            {
+              "type": "content",
+              "id": "p98R_mc0"
+            }
+          ]
+        },
+        {
+          "role": "P",
+          "children": [
+            {
+              "type": "content",
+              "id": "p98R_mc1"
+            }
+          ]
+        },
+        {
+          "role": "P",
+          "children": [
+            {
+              "type": "content",
+              "id": "p98R_mc147"
+            }
+          ],
+          "bbox": [
+            84.11,
+            446.51,
+            545.89,
+            648.25
+          ]
+        },
+        {
+          "role": "Table",
+          "children": [
+            {
+              "role": "TR",
+              "children": [
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc145"
+                        },
+                        {
+                          "type": "content",
+                          "id": "p98R_mc146"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc8"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc12"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc16"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc20"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "TR",
+              "children": [
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc33"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TH",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc37"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "TR",
+              "children": [
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc42"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc46"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc50"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc54"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc58"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc62"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "TR",
+              "children": [
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc67"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc71"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc75"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc79"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc83"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc85"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc89"
+                        }
+                      ]
+                    },
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc91"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "TR",
+              "children": [
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc96"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc100"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc104"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc108"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc112"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc116"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "role": "TR",
+              "children": [
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc121"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc125"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc129"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc133"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc137"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "role": "TD",
+                  "children": [
+                    {
+                      "role": "P",
+                      "children": [
+                        {
+                          "type": "content",
+                          "id": "p98R_mc141"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "bbox": [
+            84.11,
+            446.51,
+            545.89,
+            648.25
+          ]
+        },
+        {
+          "role": "P",
+          "children": [
+            {
+              "type": "content",
+              "id": "p98R_mc144"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "role": "Root"
+}
