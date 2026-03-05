@@ -15,6 +15,8 @@ declare global {
         __highlightedIndicesSet?: Set<number>;
         __highlightQuota?: Map<string, number>;
         __lastTtsIndex?: number;
+        // Maps textItemCounter index → {text, x, y} for position-based span verification
+        __itemMetaMap?: Map<number, { text: string; x: number; y: number }>;
     }
 }
 
@@ -52,6 +54,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
             let visualFallbackChunks: ChunkData[] = [];
             let currentMcidStack: (string | number)[] = [];
             let textItemCounter = 0;
+            let itemMetaMap = new Map<number, { text: string; x: number; y: number }>();
 
             if (textContent && textContent.items) {
                 let currentChunk = "";
@@ -78,6 +81,12 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     const currentIndex = textItemCounter++;
                     const str = item.str.trim();
                     if (!str) continue;
+
+                    // Store position metadata for this item so textRenderer can verify spans precisely
+                    const metaX = item.transform ? Math.round(item.transform[4]) : -1;
+                    const metaY = item.transform ? Math.round(item.transform[5]) : -1;
+                    if (!itemMetaMap) itemMetaMap = new Map();
+                    itemMetaMap.set(currentIndex, { text: str, x: metaX, y: metaY });
 
                     // Support mapping to both direct items and the wrapper context
                     let matchedIds: (string | number)[] = [];
@@ -142,6 +151,9 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     visualFallbackChunks.push({ text: currentChunk.trim(), items: [...tempFallbackIndices] });
                 }
             }
+
+            // Save item position metadata globally for textRenderer verification
+            window.__itemMetaMap = itemMetaMap;
 
             // 2. Try to use StructTree for logical reading order
             let usedStructTree = false;
@@ -342,6 +354,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                     traverseStructTree(child);
                                 }
                             }
+                            return; // Prevent double-traversal by the default block below!
                         }
                         else if (node.role === 'TR' || node.role === 'TH' || node.role === 'TD') {
                             // Table elements
@@ -463,69 +476,34 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
         if (currentActiveText && textItem.str.trim().length > 0) {
 
-            // 1. Precise Node Highlight (Exact location map exists)
+            // 1. Precise Node Highlight (Exact index + position + text verification)
             if (activeIndices && activeIndices.length > 0) {
-                // Initialize tracking mechanisms if the TTS index changed
+                // Initialize tracking set: Reset when TTS index changes
                 if (window.__lastTtsIndex !== ttsIndex) {
                     window.__highlightedIndicesSet = new Set<number>();
-
-                    // Build a string quota to avoid over-highlighting duplicate words on the page mapped by MCID overlap
-                    const quota = new Map<string, number>();
-                    const rawWords = currentActiveText.split(/\s+/).filter(w => w.trim().length > 0);
-                    // Also track raw, exact chunk substrings (useful for tiny PDF spans)
-                    const pureSpanMatches = new Map<string, number>();
-
-                    window.__highlightQuota = quota;
                     window.__lastTtsIndex = ttsIndex;
                 }
 
-                // If this specific index belongs to the active activeIndices bundle 
                 if (activeIndices.includes(itemIndex)) {
-                    // Check if we already highlighted this exact node index
                     if (!window.__highlightedIndicesSet?.has(itemIndex)) {
+                        // Triple-layer verification: the stored metadata for this index must
+                        // match the actual span text and page position.
+                        // This catches any stray index collisions where the mapping is wrong.
+                        const metaMap = window.__itemMetaMap;
+                        const storedMeta = metaMap?.get(itemIndex);
+                        const actualText = textItem.str.trim();
+                        const actualX = Math.round(textItem.transform?.[4] ?? -1);
+                        const actualY = Math.round(textItem.transform?.[5] ?? -1);
 
-                        // Ensure we don't exceed the number of times this text visually appears in the chunk
-                        const spanText = textItem.str.trim();
-                        const currentQuotaMap = window.__highlightQuota;
+                        const positionAndTextMatch = !storedMeta || (
+                            storedMeta.text === actualText &&
+                            Math.abs(storedMeta.x - actualX) <= 1 &&
+                            Math.abs(storedMeta.y - actualY) <= 1
+                        );
 
-                        // We do a simple substring test. If it's part of the spoken text, we allow it.
-                        // (React-PDF strips spacing, so exact word count is tricky; we trust the index bounds but cap repeats if they go crazy).
-                        // To be extremely safe without breaking chunk joining: we trust `activeIndices.includes(itemIndex)`
-                        // BUT we ensure we only highlight it once per `itemIndex`.
-
-                        // Wait, activeIndices already captures exactly WHICH items were accumulated.
-                        // The issue is `activeIndices` might contain overlapping indices from DIFFERENT chunks if `mcidToItemsMap` is greedy!
-
-                        let allowedToHighlight = true;
-                        if (spanText.length > 0 && currentQuotaMap && currentActiveText) {
-                            // How many times does this exact span visually appear in the currently spoken sentence?
-                            // We use a simple split approach to count occurrences.
-                            let maxAllowed = 0;
-                            let searchIdx = currentActiveText.indexOf(spanText);
-                            while (searchIdx !== -1) {
-                                maxAllowed++;
-                                searchIdx = currentActiveText.indexOf(spanText, searchIdx + spanText.length);
-                            }
-
-                            // If this literal text never actually occurs in the spoken string, it's a completely stray mapping error
-                            if (maxAllowed === 0 && !currentActiveText.includes(spanText.replace(/\s+/g, ""))) {
-                                allowedToHighlight = false;
-                            } else {
-                                const currentCount = currentQuotaMap.get(spanText) || 0;
-                                if (currentCount >= maxAllowed && maxAllowed > 0) {
-                                    // We have already highlighted this word the maximum number of times it appears in the sentence! 
-                                    // This index must be a duplicate on the page that got greedily dragged in by MCID sharing.
-                                    allowedToHighlight = false;
-                                } else {
-                                    currentQuotaMap.set(spanText, currentCount + 1);
-                                }
-                            }
-                        }
-
-                        if (allowedToHighlight) {
+                        if (positionAndTextMatch) {
                             window.__highlightedIndicesSet?.add(itemIndex);
 
-                            // Check if the current reading text represents an image
                             if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
                                 return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
                             }
@@ -533,7 +511,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
                     }
                 }
-                // Skip highlighting duplicate words elsewhere on the page that might legally share the same MCID but were already consumed!
+                // Index found but not valid — do NOT highlight anything else on the page
                 return textItem.str;
             }
 
