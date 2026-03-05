@@ -11,6 +11,10 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/b
 declare global {
     interface Window {
         __globalExtractedText?: string[];
+        __globalItemIndices?: number[][];
+        __highlightedIndicesSet?: Set<number>;
+        __highlightQuota?: Map<string, number>;
+        __lastTtsIndex?: number;
     }
 }
 
@@ -385,14 +389,76 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
             // 1. Precise Node Highlight (Exact location map exists)
             if (activeIndices && activeIndices.length > 0) {
-                if (activeIndices.includes(itemIndex)) {
-                    // Check if the current reading text represents an image (even if precise location text was found)
-                    if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
-                        return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
-                    }
-                    return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                // Initialize tracking mechanisms if the TTS index changed
+                if (window.__lastTtsIndex !== ttsIndex) {
+                    window.__highlightedIndicesSet = new Set<number>();
+
+                    // Build a string quota to avoid over-highlighting duplicate words on the page mapped by MCID overlap
+                    const quota = new Map<string, number>();
+                    const rawWords = currentActiveText.split(/\s+/).filter(w => w.trim().length > 0);
+                    // Also track raw, exact chunk substrings (useful for tiny PDF spans)
+                    const pureSpanMatches = new Map<string, number>();
+
+                    window.__highlightQuota = quota;
+                    window.__lastTtsIndex = ttsIndex;
                 }
-                return textItem.str; // Skip highlighting duplicate words elsewhere on the page!
+
+                // If this specific index belongs to the active activeIndices bundle 
+                if (activeIndices.includes(itemIndex)) {
+                    // Check if we already highlighted this exact node index
+                    if (!window.__highlightedIndicesSet?.has(itemIndex)) {
+
+                        // Ensure we don't exceed the number of times this text visually appears in the chunk
+                        const spanText = textItem.str.trim();
+                        const currentQuotaMap = window.__highlightQuota;
+
+                        // We do a simple substring test. If it's part of the spoken text, we allow it.
+                        // (React-PDF strips spacing, so exact word count is tricky; we trust the index bounds but cap repeats if they go crazy).
+                        // To be extremely safe without breaking chunk joining: we trust `activeIndices.includes(itemIndex)`
+                        // BUT we ensure we only highlight it once per `itemIndex`.
+
+                        // Wait, activeIndices already captures exactly WHICH items were accumulated.
+                        // The issue is `activeIndices` might contain overlapping indices from DIFFERENT chunks if `mcidToItemsMap` is greedy!
+
+                        let allowedToHighlight = true;
+                        if (spanText.length > 0 && currentQuotaMap && currentActiveText) {
+                            // How many times does this exact span visually appear in the currently spoken sentence?
+                            // We use a simple split approach to count occurrences.
+                            let maxAllowed = 0;
+                            let searchIdx = currentActiveText.indexOf(spanText);
+                            while (searchIdx !== -1) {
+                                maxAllowed++;
+                                searchIdx = currentActiveText.indexOf(spanText, searchIdx + spanText.length);
+                            }
+
+                            // If this literal text never actually occurs in the spoken string, it's a completely stray mapping error
+                            if (maxAllowed === 0 && !currentActiveText.includes(spanText.replace(/\s+/g, ""))) {
+                                allowedToHighlight = false;
+                            } else {
+                                const currentCount = currentQuotaMap.get(spanText) || 0;
+                                if (currentCount >= maxAllowed && maxAllowed > 0) {
+                                    // We have already highlighted this word the maximum number of times it appears in the sentence! 
+                                    // This index must be a duplicate on the page that got greedily dragged in by MCID sharing.
+                                    allowedToHighlight = false;
+                                } else {
+                                    currentQuotaMap.set(spanText, currentCount + 1);
+                                }
+                            }
+                        }
+
+                        if (allowedToHighlight) {
+                            window.__highlightedIndicesSet?.add(itemIndex);
+
+                            // Check if the current reading text represents an image
+                            if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
+                                return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                            }
+                            return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                        }
+                    }
+                }
+                // Skip highlighting duplicate words elsewhere on the page that might legally share the same MCID but were already consumed!
+                return textItem.str;
             }
 
             // 2. Fallback Substring Highlight (EXCLUSIVELY for Alt Texts that lack strict MCID mapping)
