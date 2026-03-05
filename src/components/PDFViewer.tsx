@@ -244,7 +244,11 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         // Handle specific structural roles
                         if (node.role === 'Figure') {
                             if (node.alt) {
-                                addChunk(`${ko.validation.tts_alt_text_prefix}${node.alt}`, []);
+                                // Try to collect any associated text-layer indices (some PDFs include
+                                // an empty placeholder MCID for the image). If items is empty,
+                                // no text spans are highlighted but the status badge turns red.
+                                const figData = extractDataFromMCIDs(node);
+                                addChunk(`${ko.validation.tts_alt_text_prefix}${node.alt}`, figData.items, true);
                             }
                             return;
                         }

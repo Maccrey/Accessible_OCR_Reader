@@ -206,11 +206,14 @@ export default function Home() {
                       <div className="absolute inset-0 pointer-events-none p-4 z-10 w-[380px] left-1/2 -translate-x-1/2 h-[500px] overflow-hidden">
 
                         {/* Status badge for extracted content sizes if playing */}
-                        {isPlaying && extractedText.length > 0 && ttsIndex >= 0 && (
-                          <div className="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded shadow-md opacity-80 backdrop-blur-md z-20 transition-all duration-300">
-                            읽고 있는 요소: {ttsIndex + 1} / {extractedText.length}
-                          </div>
-                        )}
+                        {isPlaying && extractedText.length > 0 && ttsIndex >= 0 && (() => {
+                          const isAltText = extractedText[ttsIndex]?.startsWith('이미지, ');
+                          return (
+                            <div className={`absolute top-2 right-2 text-white text-xs px-2 py-1 rounded shadow-md opacity-80 backdrop-blur-md z-20 transition-all duration-300 ${isAltText ? 'bg-red-600' : 'bg-indigo-600'}`}>
+                              {isAltText ? '🖼 이미지 설명: ' : '읽고 있는 요소: '}{ttsIndex + 1} / {extractedText.length}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   ) : (
