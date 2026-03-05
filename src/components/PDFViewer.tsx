@@ -120,12 +120,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
                     const addChunk = (newText: string) => {
                         if (!newText) return;
-                        if (newText.includes(ko.validation.mock_ocr_text)) {
-                            // Check if the exact same OCR text chunk was the last one to prevent repeated spam
-                            if (chunks.length > 0 && chunks[chunks.length - 1].includes(ko.validation.mock_ocr_text)) {
-                                return;
-                            }
-                        }
                         chunks.push(newText);
                     };
 
@@ -164,8 +158,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const text = mcidMap.has(node) ? mcidMap.get(node) : "";
                             if (text && text.trim().length > 0) {
                                 addChunk(text.trim());
-                            } else {
-                                addChunk(ko.validation.mock_ocr_text);
                             }
                             return;
                         }
@@ -177,11 +169,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                 const text = mcidMap.has(mcid) ? mcidMap.get(mcid) : "";
                                 if (text && text.trim().length > 0) {
                                     addChunk(text.trim());
-                                } else {
-                                    addChunk(ko.validation.mock_ocr_text);
                                 }
-                            } else {
-                                addChunk(ko.validation.mock_ocr_text);
                             }
                             return;
                         }
@@ -190,8 +178,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         if (node.role === 'Figure') {
                             if (node.alt) {
                                 addChunk(`${ko.validation.tts_alt_text_prefix}${node.alt}`);
-                            } else {
-                                addChunk(ko.validation.mock_ocr_text);
                             }
                             return;
                         }
@@ -201,8 +187,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                 addChunk(`${ko.validation.tts_caption_prefix}${fullCaptionText}`);
                             } else if (node.alt || node.title) {
                                 addChunk(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`);
-                            } else {
-                                addChunk(`${ko.validation.tts_caption_prefix}${ko.validation.mock_ocr_text}`);
                             }
                             return;
                         }
@@ -212,8 +196,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const headingText = extractTextFromMCIDs(node).trim();
                             if (headingText) {
                                 addChunk(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${headingText}`);
-                            } else {
-                                addChunk(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${ko.validation.mock_ocr_text}`);
                             }
                             return;
                         }
@@ -235,8 +217,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                 addChunk(`${ko.validation.tts_formula_prefix}${formulaText}`);
                             } else if (node.alt) {
                                 addChunk(`${ko.validation.tts_formula_prefix}${node.alt}`);
-                            } else {
-                                addChunk(`${ko.validation.tts_formula_prefix}${ko.validation.mock_ocr_text}`);
                             }
                             return;
                         }
@@ -247,8 +227,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                                 addChunk(`${ko.validation.tts_form_prefix}${formText}`);
                             } else if (node.alt || node.title) {
                                 addChunk(`${ko.validation.tts_form_prefix}${node.alt || node.title}`);
-                            } else {
-                                addChunk(`${ko.validation.tts_form_prefix}${ko.validation.mock_ocr_text}`);
                             }
                             return;
                         }
@@ -271,28 +249,27 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         else if (node.role === 'P' || node.role === 'Div' || node.role === 'Sect' || node.role === 'Document' || node.role === 'Part' || node.role === 'Art' || !node.role) {
                             // Standard Paragraphs, Sections, Documents, non-roles, etc.
                         }
-                        else if (node.role === 'L' || node.role === 'LI' || node.role === 'LBody' || node.role === 'Lbl') {
-                            // Lists and List Items
+                        else if (node.role === 'L') {
+                            // List
+                            addChunk(ko.validation.tts_list_prefix.trim());
+                            if (node.children) {
+                                for (const child of node.children) {
+                                    traverseStructTree(child);
+                                }
+                            }
+                            return;
+                        }
+                        else if (node.role === 'LI' || node.role === 'LBody' || node.role === 'Lbl') {
+                            // List Items
                         }
                         else if (node.role === 'TR' || node.role === 'TH' || node.role === 'TD') {
                             // Table elements 
                         }
 
                         // Traverse children (default for non-overridden roles like P, Div, Sect, etc)
-                        const chunksLengthBefore = chunks.length;
-
                         if (node.children) {
                             for (const child of node.children) {
                                 traverseStructTree(child);
-                            }
-                        }
-
-                        // If this node and all of its descendants yielded absolutely no text chunks
-                        if (chunks.length === chunksLengthBefore) {
-                            // Emit mock OCR text for structural groups that are expected to contain text but are completely empty
-                            const textRoles = ['P', 'Text', 'Paragraph', 'Span', 'Div', 'Sect', 'Part', 'Document', 'BlockQuote', 'L', 'LI', 'LBody', 'TD', 'TH'];
-                            if (!node.role || textRoles.includes(node.role) || !node.children || node.children.length === 0) {
-                                addChunk(ko.validation.mock_ocr_text);
                             }
                         }
                     };
@@ -323,7 +300,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     if (endsWithTerminator ||
                         hasPrefix(ko.validation.tts_alt_text_prefix) ||
                         hasPrefix(ko.validation.tts_caption_prefix) ||
-                        hasPrefix(ko.validation.mock_ocr_text)) {
+                        hasPrefix(ko.validation.tts_list_prefix)) {
                         processedLogicalChunks.push(tempChunk.trim());
                         tempChunk = "";
                     }

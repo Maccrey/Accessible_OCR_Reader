@@ -19,9 +19,9 @@
   "validation": {
     "alt_text_missing": "대체 텍스트 누락",
     "heading_order": "제목 순서 오류",
-    "mock_ocr_text": "이 문서는 OCR을 통해 추출된 가상 텍스트입니다.",
     "issue_format": "[{page}페이지 - {location}] {message}",
-    "tts_alt_text_prefix": "",
+    "tts_alt_text_prefix": "이미지, ",
+    "tts_list_prefix": "목록, ",
     "tts_caption_prefix": "캡션: ",
     "tts_heading_prefix": "제목 레벨 {level}: ",
     "tts_table_prefix": "표 시작, ",
