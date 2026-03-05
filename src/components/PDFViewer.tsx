@@ -49,6 +49,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
             if (textContent && textContent.items) {
                 let currentChunk = "";
+                let tempFallbackIndices: number[] = [];
                 let lastY: number | null = null;
                 const UNKNOWN_MARKER = 'UNKNOWN_MARKER';
 
