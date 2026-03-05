@@ -492,7 +492,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     // Sort the active indices numerically
                     const sorted: number[] = [...activeIndices].sort((a, b) => a - b);
 
-                    // Split into contiguous groups (gap ≤ 5 between consecutive items)
+                    // Split into contiguous groups (gap ≤ MAX_INDEX_GAP between consecutive items)
+                    // Space characters in PDFs bump up the index counter so we allow some gaps.
                     const MAX_INDEX_GAP = 5;
                     const groups: number[][] = [];
                     let currentGroup: number[] = [sorted[0]];
@@ -506,11 +507,55 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     }
                     groups.push(currentGroup);
 
-                    // Pick the largest group (most indices = most likely the real paragraph)
-                    const bestGroup = groups.reduce((best, g) => g.length > best.length ? g : best, []);
+                    // Strip known TTS prefixes from the active text to get plain matchable text
+                    let targetText = currentActiveText;
+                    const prefixes = [
+                        ko.validation.tts_alt_text_prefix,
+                        ko.validation.tts_caption_prefix,
+                        ko.validation.tts_list_prefix,
+                        ko.validation.tts_table_prefix,
+                        ko.validation.tts_formula_prefix,
+                        ko.validation.tts_note_prefix,
+                        ko.validation.tts_reference_prefix,
+                        ko.validation.tts_form_prefix,
+                    ].filter(Boolean);
+                    for (const pfx of prefixes) {
+                        if (targetText.startsWith(pfx)) {
+                            targetText = targetText.substring(pfx.length).trim();
+                            break;
+                        }
+                    }
+                    // Also strip heading prefix like "제목 1: "
+                    targetText = targetText.replace(/^제목\s+\d+\s*:\s*/, '').trim();
+
+                    const targetWords = targetText.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+
+                    // Score each cluster by how many of the target words are present in its combined text
+                    const metaMap = window.__itemMetaMap;
+                    const scoreGroup = (group: number[]): number => {
+                        if (!metaMap || targetWords.length === 0) return group.length; // fallback: size
+                        const clusterText = group
+                            .map(idx => (metaMap.get(idx)?.text ?? '').toLowerCase())
+                            .join(' ');
+                        let hits = 0;
+                        for (const w of targetWords) {
+                            if (clusterText.includes(w)) hits++;
+                        }
+                        return hits / targetWords.length;  // 0..1 match ratio
+                    };
+
+                    // Pick the cluster with the best text similarity score
+                    // Tie-break by cluster size (larger = more content = more likely correct)
+                    const bestGroup = groups.reduce((best, g) => {
+                        const scoreG = scoreGroup(g);
+                        const scoreBest = scoreGroup(best);
+                        if (scoreG > scoreBest) return g;
+                        if (scoreG === scoreBest && g.length > best.length) return g;
+                        return best;
+                    }, groups[0]);
 
                     // Store as a Set for O(1) lookup in subsequent renderer calls
-                    (window as any).__validHighlightIndices = new Set<number>(bestGroup);
+                    window.__validHighlightIndices = new Set<number>(bestGroup);
                 }
 
                 const validIndices: Set<number> = (window as any).__validHighlightIndices ?? new Set();
