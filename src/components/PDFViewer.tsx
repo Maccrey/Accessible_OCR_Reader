@@ -26,7 +26,11 @@ import ko from '../locales/ko.json';
 export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadSuccess, onTextExtracted }: PDFViewerProps) {
     const handlePageLoadSuccess = async (page: any) => {
         try {
-            const chunks: string[] = [];
+            interface ChunkData {
+                text: string;
+                items: number[];
+            }
+            const chunks: ChunkData[] = [];
 
             // 1. Fetch text content with marked content (MCID) included for struct tree mapping
             const textContent = await page.getTextContent({ includeMarkedContent: true });
@@ -34,8 +38,11 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
             // Generate a Map of MCID (string or number) -> text string
             const mcidMap = new Map<string | number, string>();
+            const mcidToItemsMap = new Map<string | number, number[]>();
+
             let visualFallbackChunks: string[] = [];
             let currentMcidStack: (string | number)[] = [];
+            let textItemCounter = 0;
 
             if (textContent && textContent.items) {
                 let currentChunk = "";
@@ -56,7 +63,10 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         continue;
                     }
 
-                    const str = item.str ? item.str.trim() : "";
+                    if (!('str' in item)) continue;
+
+                    const currentIndex = textItemCounter++;
+                    const str = item.str.trim();
                     if (!str) continue;
 
                     // Support mapping to both direct items and the wrapper context
@@ -80,6 +90,10 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     for (const activeId of matchedIds) {
                         const existing = mcidMap.get(activeId) || "";
                         mcidMap.set(activeId, existing + (existing ? " " : "") + str);
+
+                        const existingItems = mcidToItemsMap.get(activeId) || [];
+                        existingItems.push(currentIndex);
+                        mcidToItemsMap.set(activeId, existingItems);
                     }
 
                     // --- Build visual fallback chunks just in case StructTree is missing ---
@@ -123,9 +137,9 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 if (structTree) {
                     usedStructTree = true;
 
-                    const addChunk = (newText: string) => {
+                    const addChunk = (newText: string, items: number[] = []) => {
                         if (!newText) return;
-                        chunks.push(newText);
+                        chunks.push({ text: newText, items });
                     };
 
                     const traverseStructTree = (node: any) => {
@@ -137,32 +151,43 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
 
                         // Helper function to extract all MCID text deeply from this node's children
-                        const extractTextFromMCIDs = (capNode: any): string => {
+                        const extractDataFromMCIDs = (capNode: any): ChunkData => {
                             let capText = "";
-                            if (!capNode) return capText;
+                            let capItems: number[] = [];
+                            if (!capNode) return { text: capText, items: capItems };
+
+                            const appendFromId = (id: string | number) => {
+                                if (mcidMap.has(id)) {
+                                    const t = mcidMap.get(id);
+                                    if (t) capText += t + " ";
+                                    const itms = mcidToItemsMap.get(id);
+                                    if (itms) capItems.push(...itms);
+                                }
+                            };
 
                             if (typeof capNode === 'number' || typeof capNode === 'string') {
-                                if (mcidMap.has(capNode)) {
-                                    capText += mcidMap.get(capNode) + " ";
-                                }
+                                appendFromId(capNode);
                             } else if (capNode.type === "contentItem" || capNode.type === "content") {
                                 const mcid = capNode.mcid !== undefined ? capNode.mcid : capNode.id;
-                                if (mcid !== undefined && mcidMap.has(mcid)) {
-                                    capText += mcidMap.get(mcid) + " ";
+                                if (mcid !== undefined && mcid !== null) {
+                                    appendFromId(mcid);
                                 }
                             } else if (capNode.children) {
                                 for (const child of capNode.children) {
-                                    capText += extractTextFromMCIDs(child) + " ";
+                                    const childData = extractDataFromMCIDs(child);
+                                    capText += childData.text + " ";
+                                    capItems.push(...childData.items);
                                 }
                             }
-                            return capText;
+                            return { text: capText.trim(), items: capItems };
                         };
 
                         // Check if node is an MCID (number or string natively)
                         if (typeof node === 'number' || typeof node === 'string') {
                             const text = mcidMap.has(node) ? mcidMap.get(node) : "";
+                            const itms = mcidToItemsMap.get(node) || [];
                             if (text && text.trim().length > 0) {
-                                addChunk(text.trim());
+                                addChunk(text.trim(), itms);
                             }
                             return;
                         }
@@ -172,8 +197,9 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const mcid = node.mcid !== undefined ? node.mcid : node.id;
                             if (mcid !== undefined && mcid !== null) {
                                 const text = mcidMap.has(mcid) ? mcidMap.get(mcid) : "";
+                                const itms = mcidToItemsMap.get(mcid) || [];
                                 if (text && text.trim().length > 0) {
-                                    addChunk(text.trim());
+                                    addChunk(text.trim(), itms);
                                 }
                             }
                             return;
@@ -182,31 +208,33 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         // Handle specific structural roles
                         if (node.role === 'Figure') {
                             if (node.alt) {
-                                addChunk(`${ko.validation.tts_alt_text_prefix}${node.alt}`);
+                                addChunk(`${ko.validation.tts_alt_text_prefix}${node.alt}`, []);
                             }
                             return;
                         }
                         else if (node.role === 'Caption') {
-                            const fullCaptionText = extractTextFromMCIDs(node).trim();
+                            const data = extractDataFromMCIDs(node);
+                            const fullCaptionText = data.text.trim();
                             if (fullCaptionText) {
-                                addChunk(`${ko.validation.tts_caption_prefix}${fullCaptionText}`);
+                                addChunk(`${ko.validation.tts_caption_prefix}${fullCaptionText}`, data.items);
                             } else if (node.alt || node.title) {
-                                addChunk(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`);
+                                addChunk(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`, []);
                             }
                             return;
                         }
                         else if (node.role && /^H[1-6]$/.test(node.role)) {
                             // Headings: H1, H2, H3, H4, H5, H6
                             const level = node.role.substring(1);
-                            const headingText = extractTextFromMCIDs(node).trim();
+                            const data = extractDataFromMCIDs(node);
+                            const headingText = data.text.trim();
                             if (headingText) {
-                                addChunk(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${headingText}`);
+                                addChunk(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${headingText}`, data.items);
                             }
                             return;
                         }
                         else if (node.role === 'Table') {
                             // Table
-                            addChunk(ko.validation.tts_table_prefix.trim());
+                            addChunk(ko.validation.tts_table_prefix.trim(), []);
                             // Fall through to traverse the table's children (TR, TH, TD, cell contents)
                             if (node.children) {
                                 for (const child of node.children) {
@@ -217,37 +245,41 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
                         else if (node.role === 'Formula') {
                             // Formula
-                            const formulaText = extractTextFromMCIDs(node).trim();
+                            const data = extractDataFromMCIDs(node);
+                            const formulaText = data.text.trim();
                             if (formulaText) {
-                                addChunk(`${ko.validation.tts_formula_prefix}${formulaText}`);
+                                addChunk(`${ko.validation.tts_formula_prefix}${formulaText}`, data.items);
                             } else if (node.alt) {
-                                addChunk(`${ko.validation.tts_formula_prefix}${node.alt}`);
+                                addChunk(`${ko.validation.tts_formula_prefix}${node.alt}`, []);
                             }
                             return;
                         }
                         else if (node.role === 'Form') {
                             // Form Field
-                            const formText = extractTextFromMCIDs(node).trim();
+                            const data = extractDataFromMCIDs(node);
+                            const formText = data.text.trim();
                             if (formText) {
-                                addChunk(`${ko.validation.tts_form_prefix}${formText}`);
+                                addChunk(`${ko.validation.tts_form_prefix}${formText}`, data.items);
                             } else if (node.alt || node.title) {
-                                addChunk(`${ko.validation.tts_form_prefix}${node.alt || node.title}`);
+                                addChunk(`${ko.validation.tts_form_prefix}${node.alt || node.title}`, []);
                             }
                             return;
                         }
                         else if (node.role === 'Note') {
                             // Note
-                            const noteText = extractTextFromMCIDs(node).trim();
+                            const data = extractDataFromMCIDs(node);
+                            const noteText = data.text.trim();
                             if (noteText) {
-                                addChunk(`${ko.validation.tts_note_prefix}${noteText}`);
+                                addChunk(`${ko.validation.tts_note_prefix}${noteText}`, data.items);
                             }
                             return;
                         }
                         else if (node.role === 'Reference') {
                             // Reference
-                            const refText = extractTextFromMCIDs(node).trim();
+                            const data = extractDataFromMCIDs(node);
+                            const refText = data.text.trim();
                             if (refText) {
-                                addChunk(`${ko.validation.tts_reference_prefix}${refText}`);
+                                addChunk(`${ko.validation.tts_reference_prefix}${refText}`, data.items);
                             }
                             return;
                         }
@@ -256,7 +288,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
                         else if (node.role === 'L') {
                             // List
-                            addChunk(ko.validation.tts_list_prefix.trim());
+                            addChunk(ko.validation.tts_list_prefix.trim(), []);
                             if (node.children) {
                                 for (const child of node.children) {
                                     traverseStructTree(child);
@@ -292,12 +324,16 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 // Post-process chunks to combine short sentences, similar to the visual logic 
                 // This ensures that TTS doesn't chop up natural phrases too heavily.
                 const processedLogicalChunks: string[] = [];
+                const processedLogicalIndices: number[][] = [];
                 let tempChunk = "";
+                let tempIndices: number[] = [];
+
                 for (const chunk of chunks) {
                     if (tempChunk.length > 0 && !tempChunk.endsWith(" ")) {
                         tempChunk += " ";
                     }
-                    tempChunk += chunk;
+                    tempChunk += chunk.text;
+                    tempIndices.push(...chunk.items);
 
                     const endsWithTerminator = /[.?!]["']?$/.test(tempChunk);
                     const hasPrefix = (prefix: string) => prefix && prefix.length > 0 && tempChunk.includes(prefix);
@@ -306,14 +342,20 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         hasPrefix(ko.validation.tts_alt_text_prefix) ||
                         hasPrefix(ko.validation.tts_caption_prefix) ||
                         hasPrefix(ko.validation.tts_list_prefix)) {
+
                         processedLogicalChunks.push(tempChunk.trim());
+                        processedLogicalIndices.push([...tempIndices]);
+
                         tempChunk = "";
+                        tempIndices = [];
                     }
                 }
                 if (tempChunk.trim().length > 0) {
                     processedLogicalChunks.push(tempChunk.trim());
+                    processedLogicalIndices.push([...tempIndices]);
                 }
 
+                (window as any).__globalItemIndices = processedLogicalIndices;
                 onTextExtracted(processedLogicalChunks);
             }
         } catch (e) {
@@ -324,18 +366,31 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
     const textRenderer = (textItem: any) => {
         // Because we filtered empty space items in onTextExtracted, the indices won't match 1:1 natively.
-        // A simple approach is highlighting anything that exact matches our currently spoken string segment,
-        // or passing enough data to keep track of the text layer index mapping.
+        // We use the recorded struct tree mapping (__globalItemIndices) for exact highlights.
+        const itemIndex = textItem.itemIndex;
         const currentActiveText = window.__globalExtractedText ? window.__globalExtractedText[ttsIndex] : null;
+        const activeIndices = (window as any).__globalItemIndices ? (window as any).__globalItemIndices[ttsIndex] : null;
 
         if (currentActiveText && textItem.str.trim().length > 0) {
-            // Normalize spaces to prevent matching failures caused by chunk space insertions
+
+            // 1. Precise Node Highlight (Exact location map exists)
+            if (activeIndices && activeIndices.length > 0) {
+                if (activeIndices.includes(itemIndex)) {
+                    // Check if the current reading text represents an image (even if precise location text was found)
+                    if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
+                        return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                    }
+                    return `<mark class="bg-blue-300 dark:bg-blue-500 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                }
+                return textItem.str; // Skip highlighting duplicate words elsewhere on the page!
+            }
+
+            // 2. Fallback Substring Highlight (for Alt Texts or Unmapped Fallback chunks)
             const normalizedActiveText = currentActiveText.replace(/\s+/g, '');
             const normalizedItemStr = textItem.str.replace(/\s+/g, '');
 
             if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
                 // Image Alt text reading: We want a red highlight.
-                // Note: The on-screen text won't contain "이미지, ", so we strip it for the visual comparison.
                 const prefixLength = ko.validation.tts_alt_text_prefix.replace(/\s+/g, '').length;
                 const pureAltText = normalizedActiveText.substring(prefixLength);
 
