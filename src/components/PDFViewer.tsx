@@ -395,8 +395,19 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 return textItem.str; // Skip highlighting duplicate words elsewhere on the page!
             }
 
-            // 2. We now strictly map everything, so we do not fallback to broad substring searches anymore.
-            // This prevents duplicate highlights. If `activeIndices` is unexpectedly empty, we don't highlight.
+            // 2. Fallback Substring Highlight (EXCLUSIVELY for Alt Texts that lack strict MCID mapping)
+            // This prevents duplicate highlights for normal paragraphs while permitting images to find text loosely.
+            if (currentActiveText.startsWith(ko.validation.tts_alt_text_prefix)) {
+                const normalizedActiveText = currentActiveText.replace(/\s+/g, '');
+                const normalizedItemStr = textItem.str.replace(/\s+/g, '');
+
+                const prefixLength = ko.validation.tts_alt_text_prefix.replace(/\s+/g, '').length;
+                const pureAltText = normalizedActiveText.substring(prefixLength);
+
+                if (pureAltText.includes(normalizedItemStr) || normalizedItemStr.includes(pureAltText)) {
+                    return `<mark class="bg-red-300 dark:bg-red-600 rounded opacity-60 mix-blend-multiply dark:mix-blend-screen text-transparent">${textItem.str}</mark>`;
+                }
+            }
         }
 
         return textItem.str;
