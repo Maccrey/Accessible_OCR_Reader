@@ -26,29 +26,50 @@ import ko from '../locales/ko.json';
 export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadSuccess, onTextExtracted }: PDFViewerProps) {
     const handlePageLoadSuccess = async (page: any) => {
         try {
-            const textContent = await page.getTextContent();
+            const chunks: string[] = [];
+
+            // 1. Fetch text content with marked content (MCID) included for struct tree mapping
+            const textContent = await page.getTextContent({ includeMarkedContent: true });
+
+            // Generate a Map of MCID -> text string
+            const mcidMap = new Map<number, string>();
+            let visualFallbackChunks: string[] = [];
+
             if (textContent && textContent.items) {
-                const chunks: string[] = [];
                 let currentChunk = "";
                 let lastY: number | null = null;
 
                 for (const item of textContent.items as any[]) {
-                    const str = item.str.trim();
+                    if (item.type === 'mcid') {
+                        // Beginning of marked content sequence, or single item. We handle individual text items below which may have mcid assigned.
+                        continue;
+                    }
+
+                    const str = item.str ? item.str.trim() : "";
                     if (!str) continue;
 
+                    // If this text item is tied to an MCID, store it mapped
+                    // Some pdfjs versions put mcid on the item directly if includeMarkedContent is true
+                    if (item.hasMarkedContent && item.mcid !== undefined) {
+                        const existing = mcidMap.get(item.mcid) || "";
+                        mcidMap.set(item.mcid, existing + (existing ? " " : "") + str);
+                    } else if (item.mcid !== undefined) {
+                        const existing = mcidMap.get(item.mcid) || "";
+                        mcidMap.set(item.mcid, existing + (existing ? " " : "") + str);
+                    }
+
+                    // --- Build visual fallback chunks just in case StructTree is missing ---
                     const currentY = item.transform ? item.transform[5] : null;
                     let isNewParagraph = false;
-
                     if (lastY !== null && currentY !== null) {
                         const yDiff = Math.abs(currentY - lastY);
-                        // Heuristic: if vertical position jumps significantly more than line height, it's a new block
                         if (item.height && yDiff > item.height * 1.5) {
                             isNewParagraph = true;
                         }
                     }
 
                     if (isNewParagraph && currentChunk) {
-                        chunks.push(currentChunk.trim());
+                        visualFallbackChunks.push(currentChunk.trim());
                         currentChunk = "";
                     }
 
@@ -58,67 +79,115 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     currentChunk += str;
                     lastY = currentY;
 
-                    // Group by sentence ending terminators
                     const endsWithTerminator = /[.?!]["']?$/.test(currentChunk);
                     if (endsWithTerminator) {
-                        chunks.push(currentChunk.trim());
+                        visualFallbackChunks.push(currentChunk.trim());
                         currentChunk = "";
                         lastY = null;
                     }
                 }
 
                 if (currentChunk.trim().length > 0) {
-                    chunks.push(currentChunk.trim());
+                    visualFallbackChunks.push(currentChunk.trim());
                 }
+            }
 
-                // Append Semantic Elements (Alt Text, Captions) from StructTree
-                try {
-                    const structTree = await page.getStructTree();
-                    if (structTree) {
-                        const extractTtsSpecialElements = (node: any) => {
-                            if (!node) return;
+            // 2. Try to use StructTree for logical reading order
+            let usedStructTree = false;
+            try {
+                const structTree = await page.getStructTree();
+                if (structTree) {
+                    usedStructTree = true;
 
-                            if (node.role === 'Figure' && node.alt) {
-                                chunks.push(`${ko.validation.tts_alt_text_prefix}${node.alt}`);
-                            } else if (node.role === 'Caption') {
-                                // Gather caption text from text descendants
-                                const gatherCaptionText = (capNode: any): string => {
-                                    if (!capNode) return "";
-                                    let capText = "";
-                                    if (capNode.id && typeof capNode.id === 'string') {
-                                        // we cannot easily map mcid to exact text here reliably without complex logic 
-                                        // but sometimes structTree holds textual title/alt for caption
-                                    }
-                                    if (capNode.children) {
-                                        for (const child of capNode.children) {
-                                            capText += gatherCaptionText(child) + " ";
-                                        }
-                                    }
-                                    return capText.trim();
-                                };
-                                // Due to pdf.js limitations, getting actual TextItem from MCID is non-trivial.
-                                // We'll look if the node itself has an alt or title as fallback, 
-                                // otherwise we'll try to rely on the general text extraction which already pulled the text.
-                                // However, to fulfill the requirement, we will mark captions if we can identify them via alt/title properties.
-                                if (node.alt || node.title) {
-                                    chunks.push(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`);
+                    const traverseStructTree = (node: any) => {
+                        if (!node) return;
+
+                        // Check if node is a content item (leaf sequence pointing to MCID)
+                        if (node.type === "contentItem" || typeof node.id === 'string' || typeof node.id === 'number') {
+                            // Sometimes mcid is passed in node.mcid or node.id depending on pdfjs version 
+                            const mcid = node.mcid !== undefined ? node.mcid : (typeof node.id === 'number' ? node.id : null);
+                            if (mcid !== null && mcidMap.has(mcid)) {
+                                const text = mcidMap.get(mcid);
+                                if (text && text.trim().length > 0) {
+                                    chunks.push(text.trim());
                                 }
                             }
+                            return; // No children for leaf content item typically, but we should continue if there are
+                        }
 
-                            if (node.children) {
-                                for (const child of node.children) {
-                                    extractTtsSpecialElements(child);
+                        // Handle specific roles
+                        if (node.role === 'Figure' && node.alt) {
+                            chunks.push(`${ko.validation.tts_alt_text_prefix}${node.alt}`);
+                        }
+                        else if (node.role === 'Caption') {
+                            // Extract caption text recursively from this node's MCIDs
+                            const extractTextFromMCIDs = (capNode: any): string => {
+                                let capText = "";
+                                if (capNode.type === "contentItem" || typeof capNode.id === 'number') {
+                                    const mcid = capNode.mcid !== undefined ? capNode.mcid : capNode.id;
+                                    if (mcid !== undefined && mcidMap.has(mcid)) {
+                                        capText += mcidMap.get(mcid) + " ";
+                                    }
+                                } else if (capNode.children) {
+                                    for (const child of capNode.children) {
+                                        capText += extractTextFromMCIDs(child) + " ";
+                                    }
                                 }
-                            }
-                        };
+                                return capText;
+                            };
 
-                        extractTtsSpecialElements(structTree);
+                            const fullCaptionText = extractTextFromMCIDs(node).trim();
+
+                            if (fullCaptionText) {
+                                chunks.push(`${ko.validation.tts_caption_prefix}${fullCaptionText}`);
+                            } else if (node.alt || node.title) {
+                                // Fallback to alt/title if no MCID text was found inside Caption
+                                chunks.push(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`);
+                            }
+
+                            // Prevent traversal of children since we already gathered them for the Caption
+                            return;
+                        }
+
+                        // Traverse children
+                        if (node.children) {
+                            for (const child of node.children) {
+                                traverseStructTree(child);
+                            }
+                        }
+                    };
+
+                    traverseStructTree(structTree);
+                }
+            } catch (e) {
+                console.warn("StructTree extraction failed or not available", e);
+            }
+
+            // 3. Fallback to Visual reading order if StructTree wasn't used or returned nothing
+            if (!usedStructTree || chunks.length === 0) {
+                onTextExtracted(visualFallbackChunks);
+            } else {
+                // Post-process chunks to combine short sentences, similar to the visual logic 
+                // This ensures that TTS doesn't chop up natural phrases too heavily.
+                const processedLogicalChunks: string[] = [];
+                let tempChunk = "";
+                for (const chunk of chunks) {
+                    if (tempChunk.length > 0 && !tempChunk.endsWith(" ")) {
+                        tempChunk += " ";
                     }
-                } catch (e) {
-                    console.warn("StructTree extraction failed or not available", e);
+                    tempChunk += chunk;
+
+                    const endsWithTerminator = /[.?!]["']?$/.test(tempChunk);
+                    if (endsWithTerminator || tempChunk.includes(ko.validation.tts_alt_text_prefix) || tempChunk.includes(ko.validation.tts_caption_prefix)) {
+                        processedLogicalChunks.push(tempChunk.trim());
+                        tempChunk = "";
+                    }
+                }
+                if (tempChunk.trim().length > 0) {
+                    processedLogicalChunks.push(tempChunk.trim());
                 }
 
-                onTextExtracted(chunks);
+                onTextExtracted(processedLogicalChunks);
             }
         } catch (e) {
             console.error("Failed to extract PDF text", e);
