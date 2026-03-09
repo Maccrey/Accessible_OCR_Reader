@@ -13,6 +13,33 @@ const PDFViewer = dynamic(() => import('../components/PDFViewer'), {
   loading: () => <div className="animate-pulse w-full h-[500px] bg-zinc-200/50 dark:bg-zinc-800/50 rounded flex items-center justify-center">Loading PDF renderer...</div>
 });
 
+/** PDF 텍스트에서 nbsp 및 불안정한 특수문자와 연속 공백을 정리한다. */
+const cleanNbsp = (text: string): string =>
+  text
+    .replace(/&amp;nbsp;/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\u00a0/g, ' ')
+    .replace(/[\u25a0-\u25ff]/g, ' ')
+    .replace(/\ufffd/g, ' ')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/ {2,}/g, ' ')
+    .trim();
+
+const stripTtsSpeechPrefixes = (text: string): string => {
+  const prefixes = [
+    ko.validation.tts_alt_text_prefix,
+    ko.validation.tts_list_prefix,
+  ].filter(Boolean);
+
+  for (const prefix of prefixes) {
+    if (text.startsWith(prefix)) {
+      return text.substring(prefix.length).trim();
+    }
+  }
+
+  return text;
+};
+
 export default function Home() {
   const [docId, setDocId] = useState<string | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
@@ -95,12 +122,7 @@ export default function Home() {
       return;
     }
 
-    let textToRead = extractedText[ttsIndex];
-    // Remove the visually stored Image prefix from the spoken utterance
-    const altPrefix = "이미지, ";
-    if (textToRead.startsWith(altPrefix)) {
-      textToRead = textToRead.substring(altPrefix.length).trim();
-    }
+    const textToRead = stripTtsSpeechPrefixes(cleanNbsp(extractedText[ttsIndex] || ""));
 
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.lang = 'ko-KR';
@@ -172,7 +194,7 @@ export default function Home() {
         ) : (
           // 2. Report & Reader View (MVP 2/Phase 4)
           <div className="flex flex-col flex-grow gap-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-grow items-stretch">
               {/* Left: Original Viewer Area (Placeholder) */}
               <div className="relative border border-white/20 dark:border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] bg-white/30 dark:bg-black/40 backdrop-blur-md p-6 flex flex-col items-center justify-between text-zinc-800 dark:text-zinc-200 overflow-hidden transition-all duration-500 min-h-[500px]">
                 {/* Header & Pagination */}
@@ -224,14 +246,14 @@ export default function Home() {
               </div>
 
               {/* Right: Accessibility Report & Subtitle UI */}
-              <div className="flex flex-col gap-4 h-[500px]">
+              <div className="flex flex-col h-full gap-0">
                 {/* Top 50%: Accessibility Report */}
-                <div className="flex-1 min-h-0 overflow-hidden">
+                <div className="h-1/2 min-h-0 overflow-hidden pb-1">
                   <AccessibilityReport docId={docId} onIssueClick={handleIssueClick} />
                 </div>
 
                 {/* Bottom 50%: Cinema-style Subtitle UI */}
-                <div className="flex-1 min-h-0 bg-zinc-900/90 dark:bg-black/90 border border-zinc-800 rounded-xl p-6 shadow-2xl flex flex-col items-center justify-center relative overflow-hidden group">
+                <div className="h-1/2 min-h-0 bg-zinc-900/90 dark:bg-black/90 border border-zinc-800 rounded-xl shadow-2xl flex flex-col items-center justify-center relative overflow-hidden group">
                   <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-50"></div>
 
                   {/* Subtle decorative background glow */}
@@ -240,7 +262,7 @@ export default function Home() {
                   <div className="relative z-10 w-full flex-grow flex items-center justify-center text-center overflow-hidden">
                     {extractedText.length > 0 && ttsIndex >= 0 ? (
                       (() => {
-                        const rawText = extractedText[ttsIndex] || "";
+                        const rawText = cleanNbsp(extractedText[ttsIndex] || "");
                         const isAltText = rawText.startsWith(ko.validation.tts_alt_text_prefix);
                         const displayText = isAltText
                           ? rawText.replace(ko.validation.tts_alt_text_prefix, '[이미지] ')

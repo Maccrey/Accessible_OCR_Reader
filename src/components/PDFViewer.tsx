@@ -81,7 +81,12 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                     if (!('str' in item)) continue;
 
                     const currentIndex = textItemCounter++;
-                    const str = item.str.trim();
+                    const str = item.str
+                        .replace(/[\u25a0-\u25ff]/g, ' ')
+                        .replace(/\u00a0/g, ' ')
+                        .replace(/\ufffd/g, ' ')
+                        .replace(/ {2,}/g, ' ')
+                        .trim();
                     if (!str) continue;
 
                     // Store position metadata for this item so textRenderer can verify spans precisely
@@ -344,8 +349,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             // Otherwise fall through to traverse children individually
                         }
                         else if (node.role === 'L') {
-                            // List
-                            addChunk(ko.validation.tts_list_prefix.trim(), [], true);
+                            // List containers are structural wrappers. Do not emit a standalone
+                            // "목록" chunk because some PDFs mark non-list content as L.
                             if (node.children) {
                                 for (const child of node.children) {
                                     traverseStructTree(child);
@@ -449,7 +454,6 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 if (endsWithTerminator ||
                     hasPrefix(ko.validation.tts_alt_text_prefix) ||
                     hasPrefix(ko.validation.tts_caption_prefix) ||
-                    hasPrefix(ko.validation.tts_list_prefix) ||
                     isCurrentTempStandalone) {
 
                     processedLogicalChunks.push(tempChunk.trim());
@@ -577,8 +581,9 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                 return textItem.str;
             }
 
-            // 2. Alt text chunks have items: [] (no physical PDF text spans — the figure is an image).
-            // There is nothing to highlight. Return the span unchanged.
+            // 2. Alt text (Figure): no physical text spans exist for images in the PDF text layer.
+            // Visual indicator is provided by the red status badge in the UI ("🖼 이미지 설명: N/M").
+            // Do NOT tint the whole page — return span unchanged.
 
         }
 
