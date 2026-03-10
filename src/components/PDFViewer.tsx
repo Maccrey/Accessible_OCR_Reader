@@ -248,12 +248,12 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
 
                         // Handle specific structural roles
                         if (node.role === 'Figure') {
-                            if (node.alt) {
+                            if (node.actualText || node.alt) {
                                 // Try to collect any associated text-layer indices (some PDFs include
                                 // an empty placeholder MCID for the image). If items is empty,
                                 // no text spans are highlighted but the status badge turns red.
                                 const figData = extractDataFromMCIDs(node);
-                                addChunk(`${ko.validation.tts_alt_text_prefix}${node.alt}`, figData.items, true);
+                                addChunk(`${ko.validation.tts_alt_text_prefix}${node.actualText || node.alt}`, figData.items, true);
                             }
                             return;
                         }
@@ -262,8 +262,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const fullCaptionText = data.text.trim();
                             if (fullCaptionText) {
                                 addChunk(`${ko.validation.tts_caption_prefix}${fullCaptionText}`, data.items, true);
-                            } else if (node.alt || node.title) {
-                                addChunk(`${ko.validation.tts_caption_prefix}${node.alt || node.title}`, [], true);
+                            } else if (node.actualText || node.alt || node.title) {
+                                addChunk(`${ko.validation.tts_caption_prefix}${node.actualText || node.alt || node.title}`, [], true);
                             }
                             return;
                         }
@@ -271,7 +271,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             // Headings: H1, H2, H3, H4, H5, H6
                             const level = node.role.substring(1);
                             const data = extractDataFromMCIDs(node);
-                            const headingText = node.alt ? node.alt.trim() : data.text.trim();
+                            const replacementText = node.actualText || node.alt;
+                            const headingText = replacementText ? replacementText.trim() : data.text.trim();
                             if (headingText) {
                                 addChunk(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${headingText}`, data.items, true);
                             }
@@ -294,8 +295,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const formulaText = data.text.trim();
                             if (formulaText) {
                                 addChunk(`${ko.validation.tts_formula_prefix}${formulaText}`, data.items, true);
-                            } else if (node.alt) {
-                                addChunk(`${ko.validation.tts_formula_prefix}${node.alt}`, [], true);
+                            } else if (node.actualText || node.alt) {
+                                addChunk(`${ko.validation.tts_formula_prefix}${node.actualText || node.alt}`, [], true);
                             }
                             return;
                         }
@@ -305,8 +306,8 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             const formText = data.text.trim();
                             if (formText) {
                                 addChunk(`${ko.validation.tts_form_prefix}${formText}`, data.items, true);
-                            } else if (node.alt || node.title) {
-                                addChunk(`${ko.validation.tts_form_prefix}${node.alt || node.title}`, [], true);
+                            } else if (node.actualText || node.alt || node.title) {
+                                addChunk(`${ko.validation.tts_form_prefix}${node.actualText || node.alt || node.title}`, [], true);
                             }
                             return;
                         }
@@ -330,9 +331,10 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                         }
                         else if (node.role === 'P' || node.role === 'Div' || node.role === 'Sect' || node.role === 'Document' || node.role === 'Part' || node.role === 'Art' || node.role === 'Span' || !node.role) {
                             // Standard Paragraphs, Sections, Documents, non-roles, etc.
-                            if (node.alt) {
+                            const replacementText = node.actualText || node.actualText || node.alt;
+                            if (replacementText) {
                                 const data = extractDataFromMCIDs(node);
-                                addChunk(node.alt.trim(), data.items, true);
+                                addChunk(replacementText.trim(), data.items, true);
                                 return;
                             }
 
