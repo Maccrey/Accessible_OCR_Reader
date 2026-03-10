@@ -271,7 +271,7 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             // Headings: H1, H2, H3, H4, H5, H6
                             const level = node.role.substring(1);
                             const data = extractDataFromMCIDs(node);
-                            const headingText = data.text.trim();
+                            const headingText = node.alt ? node.alt.trim() : data.text.trim();
                             if (headingText) {
                                 addChunk(`${ko.validation.tts_heading_prefix.replace('{level}', level)}${headingText}`, data.items, true);
                             }
@@ -328,8 +328,14 @@ export default function PDFViewer({ fileUrl, currentPage, ttsIndex = -1, onLoadS
                             }
                             return;
                         }
-                        else if (node.role === 'P' || node.role === 'Div' || node.role === 'Sect' || node.role === 'Document' || node.role === 'Part' || node.role === 'Art' || !node.role) {
+                        else if (node.role === 'P' || node.role === 'Div' || node.role === 'Sect' || node.role === 'Document' || node.role === 'Part' || node.role === 'Art' || node.role === 'Span' || !node.role) {
                             // Standard Paragraphs, Sections, Documents, non-roles, etc.
+                            if (node.alt) {
+                                const data = extractDataFromMCIDs(node);
+                                addChunk(node.alt.trim(), data.items, true);
+                                return;
+                            }
+
                             // Only extract as a single standalone block if ALL children are leaf content nodes.
                             // If ANY child is a structural element (sub-P, L, Table, etc.), fall through to
                             // normal traversal to avoid merging entire sections into one chunk.

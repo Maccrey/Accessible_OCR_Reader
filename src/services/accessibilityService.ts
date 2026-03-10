@@ -45,6 +45,6 @@ export class MockAccessibilityService implements IAccessibilityService {
 export class MockOcrService implements IOcrService {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     async extractText(docId: string): Promise<string> {
-        return ko.validation.mock_ocr_text;
+        return "";
     }
 }
